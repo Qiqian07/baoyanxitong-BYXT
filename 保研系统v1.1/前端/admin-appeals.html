@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>申诉处理 · 保研评估系统 | 武汉纺织大学管理学院</title>
+  <script src="tailwind.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "fdu-blue": "#003378",
+            "fdu-blue-dark": "#002a63",
+            "fdu-blue-50": "#eef3fa",
+            "fdu-red": "#a61625",
+            "fdu-red-50": "#fbf1f2",
+            canvas: "#f5f6f8",
+            ink: "#1f2937",
+            muted: "#6b7280",
+            line: "#e7ebf0"
+          },
+          boxShadow: {
+            card: "0 2px 8px rgba(0,0,0,0.06)"
+          },
+          borderRadius: {
+            card: "8px"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js"></script>
+</head>
+<body class="bg-canvas text-ink">
+  <div class="admin-shell">
+    <!-- 左侧导航 -->
+    <aside class="admin-sidebar">
+      <div class="border-b border-white/10 px-5 py-[18px]">
+        <a href="admin-rules.html" class="flex items-center gap-3" aria-label="管理员首页">
+          <span class="relative inline-flex"><span class="hex hex-36 bg-white text-[16px] font-bold text-fdu-blue">纺</span><span class="hex hex-corner" aria-hidden="true"></span></span>
+          <span class="leading-tight">
+            <span class="block text-[14px] font-semibold tracking-wide">保研评估系统</span>
+            <span class="mt-0.5 block text-[10px] text-white/50">管理工作台</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="admin-nav flex-1" aria-label="管理员导航">
+        <div class="admin-nav-label">管理控制台</div>
+        <a href="admin-rules.html" class="admin-nav-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h7M15 18h5" />
+            <circle cx="15" cy="6" r="2" />
+            <circle cx="9" cy="12" r="2" />
+            <circle cx="13" cy="18" r="2" />
+          </svg>
+          规则配置
+        </a>
+        <a href="admin-appeals.html" class="admin-nav-link active" aria-current="page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z" />
+            <path d="M8 9h8M8 13h5" />
+          </svg>
+          申诉处理
+          <span id="appealBadge" class="ml-auto rounded bg-fdu-red px-1.5 py-0.5 text-[10px] font-medium leading-none text-white hidden">0</span>
+        </a>
+        <a href="admin-import.html" class="admin-nav-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 16V4" />
+            <path d="m7 9 5-5 5 5" />
+            <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+          </svg>
+          数据导入
+        </a>
+
+        <div class="admin-nav-label mt-2">其他</div>
+        <span class="admin-nav-link disabled" aria-disabled="true" title="操作日志将在后续版本开放">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4h16v16H4z" />
+            <path d="M8 8h8M8 12h8M8 16h5" />
+          </svg>
+          操作日志
+        </span>
+        <span class="admin-nav-link disabled" aria-disabled="true" title="系统设置将在后续版本开放">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.1a1.7 1.7 0 0 0 1.1 1.5 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.13.38.35.72.65 1 .3.28.68.42 1.1.4H21v4h-.1a1.7 1.7 0 0 0-1.5.6Z" />
+          </svg>
+          系统设置
+        </span>
+      </nav>
+
+      <div class="border-t border-white/10 p-4">
+        <div class="flex items-center gap-2.5">
+          <span id="sideAvatar" class="hex hex-32 bg-white/15 text-[12px] font-medium text-white">--</span>
+          <div class="leading-tight">
+            <div id="sideName" class="text-[12px] font-medium">--</div>
+            <div class="mt-0.5 text-[10px] text-white/50">超级管理员</div>
+          </div>
+        </div>
+        <a href="#" id="logoutBtn" class="mt-3 inline-flex text-[11px] text-white/50 transition-colors hover:text-white">退出登录</a>
+      </div>
+    </aside>
+
+    <!-- 右侧主体 -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="text-[11px] text-muted">
+          管理员
+          <span class="mx-1.5 text-[#b4bcc7]">/</span>
+          <span class="text-ink">申诉处理</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="topTerm" class="badge badge-outline">--</span>
+          <span class="h-4 w-px bg-line"></span>
+          <div class="text-right leading-tight">
+            <div id="topName" class="text-[12px] font-medium">--</div>
+            <div class="mt-0.5 text-[10px] text-muted">管理学院 · 本科教学办</div>
+          </div>
+          <span id="topAvatar" class="hex hex-32 bg-fdu-blue-50 text-[12px] font-medium text-fdu-blue">--</span>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <div class="flex items-end justify-between">
+          <div>
+            <h1 class="text-[26px] font-semibold tracking-tight text-fdu-blue">申诉处理</h1>
+            <p class="mt-1 text-[12px] text-muted">学生更正申请终审：改判后材料退回草稿重新计分，维持则按原结论执行</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="statPendingBadge" class="badge badge-outline">待终审 -- 件</span>
+            <span id="statDoneBadge" class="badge badge-gray">已处理 -- 件</span>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-[330px_1fr] items-start gap-4">
+          <!-- 左侧工单列表 -->
+          <aside class="card overflow-hidden" aria-label="申诉工单列表">
+            <div class="border-b border-line p-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-[14px] font-semibold text-ink">申诉工单</h2>
+                <span id="apTotalCount" class="badge badge-gray">-- 条</span>
+              </div>
+              <div class="relative mt-3">
+                <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8b97a6]">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                </span>
+                <input id="apSearch" type="search" class="input h-9 pl-9 text-[12px]" placeholder="搜索姓名 / 学号 / 材料类型" aria-label="搜索申诉工单" />
+              </div>
+              <div class="mt-3 flex items-center gap-1">
+                <button type="button" id="tabAll" data-tab="" class="h-7 rounded bg-fdu-blue px-2.5 text-[11px] font-medium text-white">全部 --</button>
+                <button type="button" data-tab="PENDING" class="tab-btn h-7 rounded px-2.5 text-[11px] text-muted transition-colors hover:bg-[#f3f6f9] hover:text-fdu-blue">待终审 --</button>
+                <button type="button" data-tab="REJECTED" class="tab-btn h-7 rounded px-2.5 text-[11px] text-muted transition-colors hover:bg-[#f3f6f9] hover:text-fdu-blue">已维持 --</button>
+                <button type="button" data-tab="APPROVED" class="tab-btn h-7 rounded px-2.5 text-[11px] text-muted transition-colors hover:bg-[#f3f6f9] hover:text-fdu-blue">已改判 --</button>
+              </div>
+            </div>
+
+            <div class="scroll-thin max-h-[650px] overflow-y-auto" id="appealList"></div>
+
+            <div class="border-t border-line bg-[#fbfcfd] px-4 py-2.5 text-[10px] text-muted">
+              学生对已通过材料发起的更正申请，终审后不可撤回
+            </div>
+          </aside>
+
+          <!-- 右侧详情 -->
+          <section class="card overflow-hidden" aria-labelledby="appeal-title">
+            <div class="flex items-start justify-between border-b border-line px-5 py-4">
+              <div class="flex items-start gap-3">
+                <span id="apAvatar" class="hex hex-48 bg-fdu-blue-50 text-[17px] font-semibold text-fdu-blue">--</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 id="apName" class="text-[19px] font-semibold text-ink">--</h2>
+                    <span id="apStatus" class="badge badge-red">--</span>
+                  </div>
+                  <p id="apMeta" class="mt-1 text-[11px] text-muted">--</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-muted">申诉编号</div>
+                <div id="apNo" class="font-num mt-0.5 text-[12px] font-medium text-ink">--</div>
+                <div id="apTime" class="mt-1 text-[10px] text-muted">--</div>
+              </div>
+            </div>
+
+            <div class="p-5">
+              <!-- 申诉理由 -->
+              <div>
+                <div class="flex items-center justify-between">
+                  <h3 class="text-[14px] font-semibold text-ink">学生申诉理由</h3>
+                  <span id="apMaterial" class="text-[11px] text-muted">--</span>
+                </div>
+                <div class="mt-3 rounded-md border border-line bg-[#fbfcfd] px-4 py-3 text-[12px] leading-6 text-[#374151]">
+                  <span id="apReason">--</span>
+                </div>
+              </div>
+
+              <!-- 对比 -->
+              <div class="mt-5">
+                <h3 class="text-[14px] font-semibold text-ink">意见对比</h3>
+                <div class="mt-3 grid grid-cols-2 overflow-hidden rounded-md border border-line">
+                  <div class="bg-[#f8fafc] p-4">
+                    <div class="flex items-center gap-2">
+                      <span class="badge badge-gray">材料当前核验结论</span>
+                    </div>
+                    <p id="apRejectText" class="mt-2 text-[12px] leading-6 text-[#4b5563]">--</p>
+                    <p id="apRejectMeta" class="mt-2 text-[10px] text-muted">--</p>
+                  </div>
+                  <div class="border-l border-line bg-fdu-blue-50 p-4">
+                    <div class="flex items-center gap-2">
+                      <span class="badge badge-blue">学生更正申请</span>
+                    </div>
+                    <p id="apReplyText" class="mt-2 text-[12px] leading-6 text-[#334155]">--</p>
+                    <p id="apReplyMeta" class="mt-2 text-[10px] text-muted">--</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 终审操作 -->
+              <div class="mt-5 border-t border-line pt-4">
+                <div class="flex items-center justify-between">
+                  <label for="final-note" class="field-label mb-0">终审理由 <span class="text-fdu-red">*</span></label>
+                  <span class="text-[10px] text-muted">终审提交后不可撤回，操作将记录日志</span>
+                </div>
+                <textarea id="final-note" class="textarea mt-2" rows="3" placeholder="请填写终审判断依据，至少 20 字。"></textarea>
+                <div class="mt-3 flex items-center justify-between">
+                  <p id="apHint" class="text-[11px] text-fdu-red">同意更正后材料退回草稿，学生修改后重新提交审核</p>
+                  <div class="flex items-center gap-3">
+                    <button type="button" id="btnKeep" class="btn btn-secondary">维持原结论</button>
+                    <button type="button" id="btnApprove" class="btn btn-primary">同意更正并退回重报</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between border-t border-line bg-[#fbfcfd] px-5 py-3">
+              <p id="apHandler" class="text-[10px] text-muted">--</p>
+              <p id="apLastOp" class="text-[10px] text-muted">--</p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    /* ============================================================
+       申诉处理页（更正申请终审）· 数据加载与处理
+       接口：/api/corrections?status=（工单列表）、
+             POST /api/corrections/<id>/approve（同意更正，材料退回草稿重算）、
+             POST /api/corrections/<id>/reject（维持原结论）
+       状态：PENDING 待终审 / APPROVED 已改判 / REJECTED 已维持
+       ============================================================ */
+    var apState = { tab: "", items: [], selected: null };
+
+    function set(id, v) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = v;
+    }
+
+    function statusBadge(status) {
+      var map = { PENDING: ["badge-red", "待终审"], APPROVED: ["badge-blue", "已改判"], REJECTED: ["badge-gray", "已维持"] };
+      var m = map[status] || ["badge-gray", status];
+      return '<span class="badge ' + m[0] + '">' + esc(m[1]) + '</span>';
+    }
+
+    function itemHtml(c, active) {
+      return '<button type="button" data-id="' + c.id + '" class="review-item' + (active ? " active" : "") + '">' +
+        '<div class="flex items-center gap-2">' +
+          '<span class="text-[13px] ' + (active ? "font-semibold text-fdu-blue" : "font-medium") + '">' + esc(c.student_name) + '</span>' +
+          statusBadge(c.status) +
+          '<span class="ml-auto text-[10px] text-muted">' + esc((c.created_at || "").slice(5, 16)) + '</span>' +
+        '</div>' +
+        '<div class="mt-1 text-[11px] text-muted">' + esc(c.student_no) + ' · ' + esc(c.type_label || "") + '</div>' +
+        '<div class="mt-1 flex items-center justify-between text-[10px]">' +
+          '<span class="text-muted">更正申请 #' + c.id + '</span>' +
+          '<span class="' + (active ? "text-fdu-blue" : "text-muted") + '">查看详情</span>' +
+        '</div>' +
+      '</button>';
+    }
+
+    function renderList() {
+      var box = document.getElementById("appealList");
+      if (!apState.items.length) {
+        box.innerHTML = '<div class="px-4 py-10 text-center text-[12px] text-muted">该状态下暂无工单</div>';
+        return;
+      }
+      box.innerHTML = apState.items.map(function (c) {
+        return itemHtml(c, apState.selected && apState.selected.id === c.id);
+      }).join("");
+      box.querySelectorAll(".review-item").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = Number(btn.dataset.id);
+          apState.selected = apState.items.filter(function (x) { return x.id === id; })[0] || null;
+          renderList();
+          renderDetail();
+        });
+      });
+      if (!apState.selected && apState.items.length) {
+        apState.selected = apState.items[0];
+        box.querySelector(".review-item").classList.add("active");
+        renderDetail();
+      }
+    }
+
+    function renderDetail() {
+      var c = apState.selected;
+      if (!c) { set("apName", "未选择工单"); return; }
+      set("apAvatar", (c.student_name || "?").slice(0, 1));
+      set("apName", c.student_name);
+      set("apStatus", "");
+      var badgeBox = document.getElementById("apStatus");
+      badgeBox.outerHTML = statusBadge(c.status).replace('class="badge', 'id="apStatus" class="badge');
+      set("apMeta", c.student_no + " · " + (c.class_name || "") + " · 材料 " + (c.material_no || "--"));
+      set("apNo", "#" + c.id);
+      set("apTime", "提交于 " + (c.created_at || "--"));
+      set("apMaterial", "更正材料：" + (c.material_title || "--") + "（" + (c.type_label || "") + "）");
+      set("apReason", c.reason || "--");
+      set("apReplyText", c.reason || "--");
+      set("apReplyMeta", "提交时间：" + (c.created_at || "--"));
+      set("apRejectText", c.reply || "尚未给出终审结论，处理后将展示在这里");
+      set("apRejectMeta", c.handler ? "处理人：" + c.handler : "待处理");
+
+      var editable = c.status === "PENDING";
+      document.getElementById("final-note").disabled = !editable;
+      document.getElementById("btnKeep").disabled = !editable;
+      document.getElementById("btnApprove").disabled = !editable;
+      set("apHint", editable
+        ? "同意更正后材料退回草稿、得分清零，学生修改后重新提交审核"
+        : "该工单已处理完毕，结论不可更改");
+      set("apHandler", "终审人：" + (c.handler || (ME.real_name || ME.username)) + " · 管理员");
+      set("apLastOp", c.handled_at ? ("处理时间：" + c.handled_at) : "待处理");
+    }
+
+    async function loadAll(keepSelection) {
+      try {
+        var sel = keepSelection && apState.selected ? apState.selected.id : null;
+        /* 注意 tab 为空时用 ? 拼第一个参数，否则用 & */
+        var url = "/api/corrections?page_size=200" + (apState.tab ? "&status=" + apState.tab : "");
+        var res = await api(url);
+        apState.items = (res.data || {}).list || [];
+        apState.selected = sel ? apState.items.filter(function (x) { return x.id === sel; })[0] || null : null;
+        renderList();
+
+        /* 统计徽章与 tab 计数：一次拉全量分类统计 */
+        var all = await api("/api/corrections?page_size=200");
+        var list = (all.data || {}).list || [];
+        var pending = list.filter(function (x) { return x.status === "PENDING"; }).length;
+        var done = list.length - pending;
+        set("statPendingBadge", "待终审 " + pending + " 件");
+        set("statDoneBadge", "已处理 " + done + " 件");
+        var badge = document.getElementById("appealBadge");
+        if (pending > 0) { badge.textContent = pending; badge.classList.remove("hidden"); }
+        set("tabAll", "全部 " + list.length);
+        set("apTotalCount", list.length + " 条");
+        var tabBtns = document.querySelectorAll(".tab-btn");
+        var counts = { PENDING: 0, REJECTED: 0, APPROVED: 0 };
+        list.forEach(function (x) { counts[x.status] = (counts[x.status] || 0) + 1; });
+        if (tabBtns[0]) tabBtns[0].textContent = "待终审 " + counts.PENDING;
+        if (tabBtns[1]) tabBtns[1].textContent = "已维持 " + counts.REJECTED;
+        if (tabBtns[2]) tabBtns[2].textContent = "已改判 " + counts.APPROVED;
+      } catch (err) {
+        showError(err);
+      }
+    }
+
+    async function decide(action) {
+      var c = apState.selected;
+      if (!c || c.status !== "PENDING") return;
+      var note = document.getElementById("final-note").value.trim();
+      if (note.length < 5) {
+        set("apLastOp", "请先填写终审理由（至少 5 个字），会通知学生");
+        document.getElementById("final-note").focus();
+        return;
+      }
+      try {
+        document.getElementById("btnKeep").disabled = true;
+        document.getElementById("btnApprove").disabled = true;
+        await api("/api/corrections/" + c.id + "/" + action, {
+          method: "POST",
+          body: { reply: note, handler: ME.real_name || ME.username }
+        });
+        set("apLastOp", action === "approve" ? "已同意更正，材料退回草稿并通知学生" : "已维持原结论并通知学生");
+        await loadAll(true);
+      } catch (err) {
+        showError(err, "apLastOp");
+        document.getElementById("btnKeep").disabled = false;
+        document.getElementById("btnApprove").disabled = false;
+      }
+    }
+
+    (function () {
+      if (!requireRole(["ADMIN"])) return;
+      fillUser();
+      bindLogout();
+      set("sideName", ME.real_name || ME.username);
+      set("sideAvatar", (ME.real_name || "?").slice(0, 1));
+      set("topName", ME.real_name || ME.username);
+      set("topAvatar", (ME.real_name || "?").slice(0, 1));
+
+      api("/api/terms/current").then(function (res) {
+        set("topTerm", (res.data || {}).name || "--");
+      }).catch(function () {});
+
+      /* tab 切换 */
+      var allTabs = [document.getElementById("tabAll")]
+        .concat(Array.prototype.slice.call(document.querySelectorAll(".tab-btn")));
+      allTabs.forEach(function (btn) {
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+          apState.tab = btn.dataset.tab;
+          allTabs.forEach(function (b) {
+            var on = b === btn;
+            b.classList.toggle("bg-fdu-blue", on);
+            b.classList.toggle("text-white", on);
+            b.classList.toggle("text-muted", !on);
+          });
+          apState.selected = null;
+          loadAll(false);
+        });
+      });
+
+      /* 搜索 */
+      document.getElementById("apSearch").addEventListener("input", function (event) {
+        var kw = event.target.value.trim().toLowerCase();
+        var backup = apState.items;
+        apState.items = backup.filter(function (c) {
+          return !kw || (c.student_name || "").indexOf(kw) >= 0 ||
+            (c.student_no || "").indexOf(kw) >= 0 || (c.type_label || "").indexOf(kw) >= 0;
+        });
+        renderList();
+        apState.items = backup;
+      });
+
+      document.getElementById("btnKeep").addEventListener("click", function () { decide("reject"); });
+      document.getElementById("btnApprove").addEventListener("click", function () { decide("approve"); });
+
+      loadAll(false);
+    })();
+  </script>
+</body>
+</html>

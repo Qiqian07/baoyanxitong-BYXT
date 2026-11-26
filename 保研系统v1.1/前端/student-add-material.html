@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>材料填报 · 保研评估系统 | 武汉纺织大学管理学院</title>
+  <script src="tailwind.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "fdu-blue": "#003378",
+            "fdu-blue-dark": "#002a63",
+            "fdu-blue-50": "#eef3fa",
+            "fdu-red": "#a61625",
+            "fdu-red-50": "#fbf1f2",
+            canvas: "#f5f6f8",
+            ink: "#1f2937",
+            muted: "#6b7280",
+            line: "#e7ebf0"
+          },
+          boxShadow: {
+            card: "0 2px 8px rgba(0,0,0,0.06)"
+          },
+          borderRadius: {
+            card: "8px"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js"></script>
+</head>
+<body class="bg-canvas text-ink">
+  <!-- 顶部导航 -->
+  <header class="sticky top-0 z-40 bg-fdu-blue text-white">
+    <div class="shell flex h-16 items-center">
+      <a href="student-scores.html" class="flex shrink-0 items-center gap-3" aria-label="返回我的成绩">
+        <span class="relative inline-flex"><span class="hex hex-36 bg-white text-[16px] font-bold text-fdu-blue">纺</span><span class="hex hex-corner" aria-hidden="true"></span></span>
+        <span class="leading-tight">
+          <span class="block text-[15px] font-semibold tracking-wide">保研评估系统</span>
+          <span class="mt-0.5 block text-[10px] tracking-[0.06em] text-white/55">武汉纺织大学 · 管理学院</span>
+        </span>
+      </a>
+
+      <nav class="ml-7 flex h-16 items-center" aria-label="学生端导航">
+        <a href="student-scores.html" class="nav-link">我的成绩</a>
+        <a href="student-ranking.html" class="nav-link">排名榜</a>
+        <a href="student-add-material.html" class="nav-link nav-link-active">材料填报</a>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-3">
+        <span id="navRole" class="badge border-white/20 bg-white/10 text-white">学生</span>
+        <span class="h-4 w-px bg-white/15"></span>
+        <div class="text-right leading-tight">
+          <div id="navName" class="text-[12px] font-medium">--</div>
+          <div id="navSub" class="mt-0.5 text-[10px] text-white/55">--</div>
+        </div>
+        <span id="navAvatar" class="hex hex-32 bg-white/15 text-[12px] font-medium text-white">--</span>
+        <a href="#" id="logoutBtn" class="ml-1 text-[11px] text-white/60 transition-colors hover:text-white">退出</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell pb-2 pt-5">
+    <!-- 页面标题 -->
+    <div class="flex items-end justify-between">
+      <div>
+        <div class="flex items-center gap-1.5 text-[11px] text-muted">
+          <span>学生端</span>
+          <span class="text-[#b4bcc7]">/</span>
+          <span>材料填报</span>
+        </div>
+        <div class="mt-1 flex items-center gap-2.5">
+          <h1 class="text-[26px] font-semibold tracking-tight text-fdu-blue">加分材料填报</h1>
+          <span id="matStatusBadge" class="badge badge-blue">--</span>
+        </div>
+        <p id="subYear" class="mt-1 text-[12px] text-muted">-- 学年 · 请如实填写，提交后进入辅导员审核</p>
+      </div>
+      <div class="flex items-center gap-2 text-[11px] text-muted">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5" />
+          <path d="M12 8h.01" />
+        </svg>
+        当前截止：<span id="dlTime" class="font-semibold">--</span>&nbsp;<span id="dlLeft" class="text-fdu-red font-medium"></span>
+      </div>
+    </div>
+
+    <!-- 进度指示器 -->
+    <section class="card mt-4 flex items-center px-5 py-3" aria-label="材料审核进度">
+      <div class="mr-5 shrink-0 text-[11px] font-medium text-muted">填报进度</div>
+      <ol class="flex flex-1 items-center">
+        <li class="flex items-center gap-2 whitespace-nowrap">
+          <span class="hex hex-28 bg-fdu-blue text-[11px] font-semibold text-white">1</span>
+          <span class="text-[12px] font-medium text-fdu-blue">填报中</span>
+          <span class="badge badge-blue">当前步骤</span>
+        </li>
+        <li class="step-line mx-3" aria-hidden="true"></li>
+        <li class="flex items-center gap-2 whitespace-nowrap">
+          <span class="hex hex-28 bg-[#e8edf3] text-[11px] font-semibold text-[#7d8a9b]">2</span>
+          <span class="text-[12px] text-[#7d8a9b]">审核中</span>
+        </li>
+        <li class="step-line mx-3" aria-hidden="true"></li>
+        <li class="flex items-center gap-2 whitespace-nowrap">
+          <span class="hex hex-28 bg-[#e8edf3] text-[11px] font-semibold text-[#7d8a9b]">3</span>
+          <span class="text-[12px] text-[#7d8a9b]">公示中</span>
+        </li>
+      </ol>
+      <span id="progressSummary" class="ml-5 shrink-0 text-[11px] text-muted">--</span>
+    </section>
+
+    <div class="mt-4 grid grid-cols-[1fr_360px] items-start gap-4">
+      <!-- 左侧表单 -->
+      <section class="card overflow-hidden" aria-labelledby="form-title">
+        <div class="flex items-center justify-between border-b border-line px-5 py-4">
+          <div>
+            <h2 id="form-title" class="text-[15px] font-semibold text-ink">新增加分材料</h2>
+            <p class="mt-1 text-[11px] text-muted">选择成果类型后填写对应信息，带 * 为必填项</p>
+          </div>
+          <span class="badge badge-outline">材料编号：待生成</span>
+        </div>
+
+        <div class="p-5">
+          <!-- 成果类型切换 -->
+          <div class="type-tabs" role="group" aria-label="选择成果类型">
+            <button type="button" class="type-tab type-tab-active" data-type="competition" aria-pressed="true">竞赛</button>
+            <button type="button" class="type-tab" data-type="paper" aria-pressed="false">论文</button>
+            <button type="button" class="type-tab" data-type="patent" aria-pressed="false">专利</button>
+            <button type="button" class="type-tab" data-type="project" aria-pressed="false">大创</button>
+          </div>
+
+          <div class="mt-5 flex items-center justify-between">
+            <h3 id="type-heading" class="text-[14px] font-semibold text-ink">竞赛成果信息</h3>
+            <span class="text-[11px] text-muted">请与证书原件保持一致</span>
+          </div>
+
+          <div class="mt-4 grid grid-cols-2 gap-4">
+            <div class="col-span-2">
+              <label for="achievement-name" class="field-label">成果名称 <span class="text-fdu-red">*</span></label>
+              <input id="achievement-name" type="text" class="input" placeholder="请填写证书或文件上的完整名称" />
+            </div>
+
+            <div>
+              <label for="achievement-level" class="field-label">级别 <span class="text-fdu-red">*</span></label>
+              <select id="achievement-level" class="select">
+                <option>国家级A类</option>
+                <option>国家级B类</option>
+                <option selected>省级A类</option>
+                <option>省级B类</option>
+                <option>校级</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="award-level" class="field-label">获奖等级 <span class="text-fdu-red">*</span></label>
+              <select id="award-level" class="select">
+                <option>特等奖</option>
+                <option selected>一等奖</option>
+                <option>二等奖</option>
+                <option>三等奖</option>
+                <option>其他</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="award-date" class="field-label">获奖时间 <span class="text-fdu-red">*</span></label>
+              <input id="award-date" type="month" class="input" value="" />
+            </div>
+
+            <div>
+              <label for="team-rank" class="field-label">完成人排序 <span class="text-fdu-red">*</span></label>
+              <input id="team-rank" type="number" min="1" value="1" class="input" placeholder="第几完成人，独立作者填 1" />
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <div class="mb-1.5 flex items-center justify-between">
+              <label for="material-file" class="field-label mb-0">证明材料 <span class="text-fdu-red">*</span></label>
+              <span class="text-[11px] text-muted">最多上传 5 个文件</span>
+            </div>
+            <label for="material-file" class="upload-zone">
+              <input id="material-file" type="file" class="sr-only" accept=".jpg,.jpeg,.png,.pdf" multiple />
+              <span class="hex hex-44 bg-[#dfeafa] text-fdu-blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 16V4" />
+                  <path d="m7 9 5-5 5 5" />
+                  <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+                </svg>
+              </span>
+              <p class="mt-3 text-[13px] text-ink"><span class="font-medium text-fdu-blue">点击上传</span> 或拖拽文件到此处</p>
+              <p class="mt-1 text-[11px] text-muted">支持 jpg / png / pdf，单个文件不超过 10MB</p>
+            </label>
+          </div>
+
+          <!-- 重复提示：提交后如命中查重则显示 -->
+          <div id="dupHint" class="mt-4 hidden gap-3 rounded-md border border-[#ecd9a8] bg-[#fff9ea] p-3.5">
+            <span class="hex hex-28 shrink-0 bg-[#f6e7bf] text-[13px] font-semibold text-[#8a6200]">!</span>
+            <div class="min-w-0">
+              <p id="dupHintTitle" class="text-[12px] font-medium text-[#6f4e00]">检测到相似成果</p>
+              <p id="dupHintDesc" class="mt-1 text-[11px] leading-5 text-[#7d5c10]">--</p>
+            </div>
+          </div>
+
+          <!-- 操作 -->
+          <div class="mt-5 flex items-center justify-between border-t border-line pt-4">
+            <p class="text-[11px] text-muted">提交后进入审核，审核期间不可修改</p>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnDraft" class="btn btn-secondary">保存草稿</button>
+              <button type="button" id="btnSubmit" class="btn btn-primary">
+                提交审核
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧已填列表 -->
+      <aside class="card overflow-hidden" aria-labelledby="submitted-title">
+        <div class="flex items-center justify-between border-b border-line px-4 py-4">
+          <div>
+            <h2 id="submitted-title" class="text-[14px] font-semibold text-ink">已提交材料</h2>
+            <p class="mt-0.5 text-[11px] text-muted">按提交时间倒序</p>
+          </div>
+          <span id="matCount" class="badge badge-gray">-- 项</span>
+        </div>
+
+        <div class="flex gap-1 border-b border-line px-3 py-2.5">
+          <button type="button" id="matTabAll" data-tab="ALL" class="h-7 rounded bg-fdu-blue px-2.5 text-[11px] font-medium text-white">全部</button>
+          <button type="button" data-tab="SUBMITTED" class="mat-tab h-7 rounded px-2.5 text-[11px] text-muted transition-colors hover:bg-[#f3f6f9] hover:text-fdu-blue">待审核</button>
+          <button type="button" data-tab="DRAFT" class="mat-tab h-7 rounded px-2.5 text-[11px] text-muted transition-colors hover:bg-[#f3f6f9] hover:text-fdu-blue">草稿</button>
+          <button type="button" data-tab="APPROVED" class="mat-tab h-7 rounded px-2.5 text-[11px] text-muted transition-colors hover:bg-[#f3f6f9] hover:text-fdu-blue">已通过</button>
+          <button type="button" data-tab="REJECTED" class="mat-tab h-7 rounded px-2.5 text-[11px] text-muted transition-colors hover:bg-[#f3f6f9] hover:text-fdu-blue">已驳回</button>
+        </div>
+
+        <div id="matList" class="space-y-3 p-3.5"></div>
+
+        <div class="border-t border-line p-3">
+          <button type="button" id="btnFormMsg" class="btn btn-ghost btn-sm w-full" disabled>填写提示会显示在这里</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="shell flex items-center justify-between py-6 text-[11px] text-[#8b97a6]">
+    <span>© 2026 武汉纺织大学管理学院 · 本科教学办公室</span>
+    <span id="footNote">数据口径版本 --</span>
+  </footer>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll(".type-tab");
+      var heading = document.getElementById("type-heading");
+      var labels = {
+        competition: "竞赛成果信息",
+        paper: "论文成果信息",
+        patent: "专利成果信息",
+        project: "大创成果信息"
+      };
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          tabs.forEach(function (item) {
+            var isActive = item === tab;
+            item.classList.toggle("type-tab-active", isActive);
+            item.setAttribute("aria-pressed", String(isActive));
+          });
+          heading.textContent = labels[tab.dataset.type] || "成果信息";
+        });
+      });
+    })();
+  </script>
+  <script>
+    /* ============================================================
+       材料填报页 · 新增材料 + 我的材料列表
+       接口：GET /api/materials（我的材料）、POST /api/materials（新增草稿）、
+             POST /api/materials/<id>/files（上传附件）、POST /api/materials/<id>/submit（提交审核）、
+             /api/terms/current（截止时间）、/api/meta/enums（类型与级别字典）
+       ============================================================ */
+    var matState = { tab: "ALL", items: [], files: [] };
+
+    var TYPE_MAP = { competition: "COMPETITION", paper: "PAPER", patent: "PATENT", project: "PROJECT" };
+
+    function set(id, v) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = v;
+    }
+    function formMsg(text) { set("btnFormMsg", text); }
+
+    function statusBadge(m) {
+      var map = {
+        DRAFT: ["badge-gray", "草稿"], SUBMITTED: ["badge-blue", "待审核"],
+        APPROVED: ["badge-blue", "已通过"], REJECTED: ["badge-red", "已驳回"],
+        TIMEOUT: ["badge-gray", "审核超时"]
+      };
+      var m2 = map[m.status] || ["badge-gray", m.status];
+      var dup = m.dup_flag && !m.dup_confirmed ? ' <span class="badge badge-red">疑似重复</span>' : "";
+      return '<span class="badge ' + m2[0] + '">' + esc(m2[1]) + '</span>' + dup;
+    }
+
+    function matCard(m) {
+      var extra = "";
+      if (m.status === "REJECTED") {
+        extra = '<p class="mt-1.5 rounded-[4px] bg-fdu-red-50 px-2 py-1.5 text-[11px] leading-5 text-fdu-red">' +
+          '驳回理由：' + esc(m.reject_reason || "--") +
+          (m.reject_deadline ? '（' + esc(m.reject_deadline.slice(0, 16)) + ' 前可改）' : '') + '</p>';
+      } else if (m.dup_flag && !m.dup_confirmed && m.dup_note) {
+        extra = '<p class="mt-1.5 rounded-[4px] bg-[#fff9ea] px-2 py-1.5 text-[11px] leading-5 text-[#7d5c10]">' +
+          esc(m.dup_note) + '</p>';
+      }
+      var sub = [m.level, m.award, m.award_date].filter(Boolean).map(esc).join(" · ");
+      var fileCount = (m.files || []).length;
+      return '<article class="rounded-md border border-line bg-white p-3.5 transition-colors hover:border-[#c9d7e8] hover:bg-[#fbfcfe]">' +
+        '<div class="flex items-center justify-between">' +
+          '<span class="badge badge-outline">' + esc(m.type_label || "") + '</span>' + statusBadge(m) + '</div>' +
+        '<h3 class="mt-2 text-[13px] font-medium leading-5 text-ink">' + esc(m.title || "") + '</h3>' +
+        '<p class="mt-0.5 text-[11px] text-muted">' + sub + '</p>' +
+        '<div class="mt-2 flex items-center justify-between text-[10px] text-muted">' +
+          '<span>完成排序：第 ' + esc(m.team_rank ?? 1) + ' 完成人</span>' +
+          '<span>' + esc((m.updated_at || m.created_at || "").slice(0, 16)) + '</span>' +
+        '</div>' + extra + '</article>';
+    }
+
+    function renderList() {
+      var list = matState.items.filter(function (m) {
+        return matState.tab === "ALL" || m.status === matState.tab;
+      });
+      document.getElementById("matList").innerHTML = list.length
+        ? list.map(matCard).join("")
+        : '<div class="py-8 text-center text-[12px] text-muted">该状态下暂无材料</div>';
+      set("matCount", matState.items.length + " 项");
+    }
+
+    async function loadMine() {
+      try {
+        // 学生只看自己的材料：后端在演示模式下不强制过滤，前端带上学号
+        var res = await api("/api/materials?page_size=100&student_no=" + encodeURIComponent(ME.student_no));
+        matState.items = (res.data || {}).list || [];
+        renderList();
+        /* 统计各状态 */
+        var c = { SUBMITTED: 0, DRAFT: 0, APPROVED: 0, REJECTED: 0 };
+        matState.items.forEach(function (m) { c[m.status] = (c[m.status] || 0) + 1; });
+        var tabs = document.querySelectorAll(".mat-tab");
+        var labels = { SUBMITTED: "待审核", DRAFT: "草稿", APPROVED: "已通过", REJECTED: "已驳回" };
+        tabs.forEach(function (t) {
+          t.textContent = labels[t.dataset.tab] + " " + (c[t.dataset.tab] || 0);
+        });
+      } catch (err) {
+        showError(err, "btnFormMsg");
+      }
+    }
+
+    /* ---------- 表单 ---------- */
+    function collectForm() {
+      var typeKey = (document.querySelector(".type-tab-active") || {}).dataset
+        ? document.querySelector(".type-tab-active").dataset.type : "competition";
+      var awardDate = document.getElementById("award-date").value;
+      return {
+        student_no: ME.student_no,
+        type: TYPE_MAP[typeKey] || "COMPETITION",
+        title: document.getElementById("achievement-name").value.trim(),
+        level: document.getElementById("achievement-level").value,
+        award: document.getElementById("award-level").value,
+        award_date: awardDate ? awardDate + "-01" : "",
+        team_rank: parseInt(document.getElementById("team-rank").value, 10) || 1
+      };
+    }
+
+    function validate(form) {
+      if (!form.title) return "请填写成果名称";
+      if (!form.award_date) return "请选择获奖时间";
+      return null;
+    }
+
+    async function createMaterial(form, submitAfter) {
+      var res = await api("/api/materials", { method: "POST", body: form });
+      if (res.code !== 0) throw new Error(res.message || "保存失败");
+      var mat = res.data || {};
+      /* 上传附件（草稿也可以传） */
+      var fileInput = document.getElementById("material-file");
+      if (fileInput.files.length) {
+        for (var i = 0; i < fileInput.files.length; i++) {
+          var fd = new FormData();
+          fd.append("file", fileInput.files[i]);
+          var headers = { "X-Token": TOKEN };
+          var up = await fetch(API_BASE + "/api/materials/" + mat.id + "/files", {
+            method: "POST", headers: headers, body: fd
+          });
+          var upRes = await up.json();
+          if (upRes.code !== 0) throw new Error("附件上传失败：" + upRes.message);
+        }
+      }
+      if (submitAfter) {
+        var sub = await api("/api/materials/" + mat.id + "/submit", { method: "POST" });
+        if (sub.code !== 0) throw new Error(sub.message || "提交失败");
+        return "已提交审核：材料编号 " + (mat.material_no || mat.id) +
+          (mat.dup_flag ? "（命中查重，请等待辅导员判定）" : "");
+      }
+      return "已保存草稿：材料编号 " + (mat.material_no || mat.id) +
+        (mat.dup_flag ? "（提示：" + (mat.dup_note || "疑似重复") + "）" : "");
+    }
+
+    async function handleSave(submitAfter) {
+      var form = collectForm();
+      var err = validate(form);
+      if (err) { formMsg(err); return; }
+      var btn = submitAfter ? document.getElementById("btnSubmit") : document.getElementById("btnDraft");
+      btn.disabled = true;
+      formMsg(submitAfter ? "正在提交…" : "正在保存…");
+      try {
+        var msg = await createMaterial(form, submitAfter);
+        formMsg(msg);
+        /* 重置表单 */
+        document.getElementById("achievement-name").value = "";
+        document.getElementById("award-date").value = "";
+        document.getElementById("material-file").value = "";
+        matState.files = [];
+        await loadMine();
+      } catch (e) {
+        formMsg("失败：" + (e.message || "请检查后端"));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    /* ---------- 类型 tab（沿用原型交互） ---------- */
+    (function () {
+      var tabs = document.querySelectorAll(".type-tab");
+      var heading = document.getElementById("type-heading");
+      var labels = { competition: "竞赛成果信息", paper: "论文成果信息", patent: "专利成果信息", project: "大创成果信息" };
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          tabs.forEach(function (item) {
+            var isActive = item === tab;
+            item.classList.toggle("type-tab-active", isActive);
+            item.setAttribute("aria-pressed", String(isActive));
+          });
+          heading.textContent = labels[tab.dataset.type] || "成果信息";
+        });
+      });
+    })();
+
+    /* ---------- 状态筛选 tab ---------- */
+    (function () {
+      var allTabs = [document.getElementById("matTabAll")]
+        .concat(Array.prototype.slice.call(document.querySelectorAll(".mat-tab")));
+      allTabs.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          matState.tab = btn.dataset.tab;
+          allTabs.forEach(function (b) {
+            var on = b === btn;
+            b.classList.toggle("bg-fdu-blue", on);
+            b.classList.toggle("text-white", on);
+            b.classList.toggle("text-muted", !on);
+          });
+          renderList();
+        });
+      });
+    })();
+
+    /* ---------- 启动 ---------- */
+    (function () {
+      if (!requireRole(["STUDENT"])) return;
+      fillUser();
+      bindLogout();
+      loadMine();
+
+      api("/api/terms/current").then(function (res) {
+        var term = res.data || {};
+        set("subYear", (term.year || "") + " 学年 · 请如实填写，提交后进入辅导员审核");
+        set("matStatusBadge", term.status_label || "--");
+        set("dlTime", term.deadline_at || "--");
+        set("progressSummary", "名额 " + (term.quota ?? "--") + " 人 · 保研线 " + num(term.quota_line));
+        set("footNote", "数据口径版本 " + ((term.rule || {}).version || "--"));
+      }).catch(function () {});
+
+      document.getElementById("btnDraft").addEventListener("click", function () { handleSave(false); });
+      document.getElementById("btnSubmit").addEventListener("click", function () { handleSave(true); });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>排名榜 · 保研评估系统 | 武汉纺织大学管理学院</title>
+  <script src="tailwind.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "fdu-blue": "#003378",
+            "fdu-blue-dark": "#002a63",
+            "fdu-blue-50": "#eef3fa",
+            "fdu-red": "#a61625",
+            "fdu-red-50": "#fbf1f2",
+            canvas: "#f5f6f8",
+            ink: "#1f2937",
+            muted: "#6b7280",
+            line: "#e7ebf0"
+          },
+          boxShadow: {
+            card: "0 2px 8px rgba(0,0,0,0.06)"
+          },
+          borderRadius: {
+            card: "8px"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js"></script>
+</head>
+<body class="bg-canvas text-ink">
+  <!-- 顶部导航 -->
+  <header class="sticky top-0 z-40 bg-fdu-blue text-white">
+    <div class="shell flex h-16 items-center">
+      <a href="student-scores.html" class="flex shrink-0 items-center gap-3" aria-label="返回我的成绩">
+        <span class="relative inline-flex"><span class="hex hex-36 bg-white text-[16px] font-bold text-fdu-blue">纺</span><span class="hex hex-corner" aria-hidden="true"></span></span>
+        <span class="leading-tight">
+          <span class="block text-[15px] font-semibold tracking-wide">保研评估系统</span>
+          <span class="mt-0.5 block text-[10px] tracking-[0.06em] text-white/55">武汉纺织大学 · 管理学院</span>
+        </span>
+      </a>
+
+      <nav class="ml-7 flex h-16 items-center" aria-label="学生端导航">
+        <a href="student-scores.html" class="nav-link">我的成绩</a>
+        <a href="student-ranking.html" class="nav-link nav-link-active">排名榜</a>
+        <a href="student-add-material.html" class="nav-link">材料填报</a>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-3">
+        <span id="navRole" class="badge border-white/20 bg-white/10 text-white">学生</span>
+        <span class="h-4 w-px bg-white/15"></span>
+        <div class="text-right leading-tight">
+          <div id="navName" class="text-[12px] font-medium">--</div>
+          <div id="navSub" class="mt-0.5 text-[10px] text-white/55">--</div>
+        </div>
+        <span id="navAvatar" class="hex hex-32 bg-white/15 text-[12px] font-medium text-white">--</span>
+        <a href="#" id="logoutBtn" class="ml-1 text-[11px] text-white/60 transition-colors hover:text-white">退出</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell pb-2 pt-5">
+    <!-- 截止倒计时 -->
+    <section class="flex items-center rounded-card bg-fdu-red px-5 py-3 text-white shadow-card" aria-label="材料填报截止倒计时">
+      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white/15">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      </span>
+      <div class="ml-3">
+        <p class="text-[13px] leading-5">
+          <div class="ml-3">
+        <p class="text-[13px] leading-5">
+          材料填报截止：<span id="dlTime" class="font-semibold tracking-wide">--</span>
+        </p>
+        <p class="text-[11px] text-white/70">逾期系统将自动关闭修改入口，请预留材料核验时间</p>
+      </div>
+      <div class="ml-auto flex items-center gap-3">
+        <div class="text-right">
+          <div class="text-[10px] tracking-[0.12em] text-white/65">距离截止</div>
+          <div id="dlLeft" class="font-num mt-0.5 text-[19px] font-semibold leading-none">--</div>
+        </div>
+        <span id="dlBadge" class="badge border-white/25 bg-white/10 text-white">--</span>
+      </div>
+      </div>
+    </section>
+
+    <!-- 页面标题 -->
+    <div class="mt-5 flex items-end justify-between">
+      <div>
+        <div class="flex items-center gap-1.5 text-[11px] text-muted">
+          <span>学生端</span>
+          <span class="text-[#b4bcc7]">/</span>
+          <span>排名榜</span>
+        </div>
+        <div class="mt-1 flex items-center gap-2.5">
+          <h1 class="text-[26px] font-semibold tracking-tight text-fdu-blue">排名榜</h1>
+          <span id="rankYear" class="badge badge-outline">-- 学年</span>
+        </div>
+        <p id="rankSub" class="mt-1 text-[12px] text-muted">管理学院 · 按综合成绩降序</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="rankQuota" class="badge badge-outline">保研名额 -- 人</span>
+        <span id="rankMine" class="badge badge-blue">我的有效顺位 --</span>
+      </div>
+    </div>
+
+    <!-- 固定覆盖率行 -->
+    <div class="sticky top-16 z-30 mt-4">
+      <div class="flex h-[54px] items-center rounded-card border border-line bg-white px-5 shadow-card">
+        <span class="hex hex-28 bg-fdu-blue text-white">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </span>
+        <p class="ml-3 text-[12px] text-muted">
+          基于 <strong id="covBase" class="font-num text-[14px] font-semibold text-ink">--</strong> 名已确认学生，覆盖率
+          <strong id="covRate" class="font-num text-[14px] font-semibold text-fdu-blue">--</strong>
+        </p>
+        <div class="ml-4 h-1.5 w-36 overflow-hidden rounded-sm bg-[#edf1f6]" aria-hidden="true">
+          <div id="covBar" class="h-full bg-fdu-blue" style="width: 0%"></div>
+        </div>
+        <span id="covExpected" class="ml-2 text-[11px] text-muted">应确认 -- 人</span>
+        <div class="ml-auto flex items-center gap-3 text-[11px] text-muted">
+          <span id="covUpdated">实时计算</span>
+          <span class="h-3.5 w-px bg-line"></span>
+          <span id="covLock" class="inline-flex items-center gap-1.5 text-fdu-blue">
+            <span class="status-dot"></span>
+            --
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 排名表 -->
+    <section class="card mt-4" aria-labelledby="ranking-title">
+      <div class="flex items-center justify-between border-b border-line px-5 py-4">
+        <div>
+          <h2 id="ranking-title" class="text-[15px] font-semibold text-ink">有效顺位排名</h2>
+          <p class="mt-1 text-[11px] text-muted">仅展示已确认学生；有效顺位按综合成绩降序，同分依次比较绩点折算、竞赛折算、论文折算</p>
+        </div>
+        <div class="flex items-center gap-5">
+          <div class="flex items-center gap-4 text-[11px] text-muted">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="inline-block w-6 border-t-2 border-dashed border-fdu-red"></span>
+              保研线
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="inline-block h-3 w-2 border-l-[3px] border-fdu-blue bg-[#edf4fb]"></span>
+              我的位置
+            </span>
+          </div>
+          <div class="h-5 w-px bg-line"></div>
+          <select class="select h-8 w-[132px] text-[12px]" aria-label="选择专业">
+            <option>全部专业</option>
+            <option>工商管理</option>
+            <option>会计学</option>
+            <option>信息管理与信息系统</option>
+          </select>
+        </div>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="w-[100px]">有效顺位</th>
+            <th class="w-[130px]">姓名</th>
+            <th class="w-[160px]">班级</th>
+            <th class="w-[150px]">综合成绩</th>
+            <th class="w-[120px]">绩点折算</th>
+            <th class="w-[120px]">竞赛折算</th>
+            <th class="w-[120px]">论文折算</th>
+            <th class="w-[110px]">状态</th>
+          </tr>
+        </thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+
+      <div class="flex items-center justify-between border-t border-line px-5 py-3.5">
+        <p id="rankFoot" class="text-[11px] text-muted">--</p>
+        <p class="text-[11px] text-muted">覆盖率为已确认学生数 / 应确认学生数；名单仅作评估参考，最终以学校公示为准</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell flex items-center justify-between py-6 text-[11px] text-[#8b97a6]">
+    <span>© 2026 武汉纺织大学管理学院 · 本科教学办公室</span>
+    <span id="footNote">数据口径版本 --</span>
+  </footer>
+  <script>
+    /* ============================================================
+       排名榜页 · 数据加载
+       接口：/api/ranking（全量榜单）、/api/students/<学号>（保研线、我的名次）、
+             /api/terms/current（批次与倒计时）
+       ============================================================ */
+    (async function () {
+      if (!requireRole(["STUDENT"])) return;
+      fillUser();
+      bindLogout();
+
+      var no = ME.student_no;
+
+      /* 倒计时 */
+      var dlLeftEl = document.getElementById("dlLeft");
+      var dlBadgeEl = document.getElementById("dlBadge");
+      var deadlineMs = null;
+      function tick() {
+        if (deadlineMs === null) return;
+        var left = deadlineMs - Date.now();
+        dlLeftEl.textContent = humanLeft(left);
+        var urgent = left > 0 && left / 3600000 <= 72;
+        dlBadgeEl.textContent = left <= 0 ? "已截止" : (urgent ? "最后 3 天" : "填报中");
+        dlBadgeEl.classList.toggle("bg-fdu-red", urgent);
+      }
+      setInterval(tick, 1000);
+
+      try {
+        var results = await Promise.all([
+          api("/api/ranking?student_no=" + encodeURIComponent(no) + "&page_size=200"),
+          api("/api/students/" + encodeURIComponent(no)),
+          api("/api/terms/current")
+        ]);
+        var rankData = (results[0].data || {}).list || [];
+        var stu = results[1].data || {};
+        var term = results[2].data || {};
+        if (!rankData.length) throw new Error("暂无排名数据");
+
+        /* 标题与徽章 */
+        document.getElementById("rankYear").textContent = (term.year || "") + " 学年";
+        document.getElementById("rankSub").textContent =
+          "管理学院 · " + (term.grade || "") + " · 按综合成绩降序" + (term.from_snapshot ? " · 已发布快照" : "");
+        document.getElementById("rankQuota").textContent = "保研名额 " + (term.quota ?? "--") + " 人";
+        document.getElementById("rankMine").textContent =
+          "我的有效顺位 " + (stu.rank ?? "--") + " / " + (stu.rank_total ?? rankData.length);
+
+        /* 覆盖率行 */
+        document.getElementById("covBase").textContent = stu.rank_total ?? rankData.length;
+        var rate = term.coverage;
+        document.getElementById("covRate").textContent = rate === null || rate === undefined ? "--" : num(rate, 1) + "%";
+        document.getElementById("covBar").style.width = (rate || 0) + "%";
+        document.getElementById("covExpected").textContent = "应确认 " + (term.expected_students ?? "--") + " 人";
+        document.getElementById("covLock").innerHTML =
+          '<span class="status-dot"></span>' + esc(term.status_label || "--");
+
+        /* 倒计时 */
+        document.getElementById("dlTime").textContent = term.deadline_at || "--";
+        var dl = parseTime(term.deadline_at);
+        deadlineMs = dl ? dl.getTime() : null;
+        tick();
+
+        /* 找保研线插入位置：第一个未过线的人之前 */
+        var lineIndex = -1;
+        for (var i = 0; i < rankData.length; i++) {
+          if (!rankData[i].above_line) { lineIndex = i; break; }
+        }
+        var quotaLine = stu.quota_line;
+
+        function rowHtml(r) {
+          var gap = (quotaLine !== null && quotaLine !== undefined && !r.above_line)
+            ? (quotaLine - r.total) : null;
+          var gapHtml = gap && gap > 0
+            ? '<span class="mt-0.5 block text-[11px] font-medium text-fdu-red">差 ' + num(gap) + ' 分</span>'
+            : '';
+          var nameHtml = '<span class="font-medium' + (r.is_me ? ' text-fdu-blue' : '') + '">' + esc(r.name) + '</span>' +
+            (r.is_me ? '<span class="ml-1.5 rounded-[3px] bg-fdu-blue px-1.5 py-0.5 text-[10px] font-medium text-white">我</span>' : '');
+          return '<tr' + (r.is_me ? ' class="current"' : '') + '>' +
+            '<td class="font-num font-semibold' + (r.above_line ? ' text-fdu-blue' : '') + '">' +
+              String(r.rank).padStart(2, "0") + '</td>' +
+            '<td>' + nameHtml + '</td>' +
+            '<td class="text-muted">' + esc(r.class_name || "") + '</td>' +
+            '<td><span class="font-num' + (r.is_me ? ' text-[15px] font-semibold text-fdu-blue' : ' score-strong') + '">' +
+              num(r.total) + '</span>' + gapHtml + '</td>' +
+            '<td class="font-num text-muted">' + num(r.gpa_score) + '</td>' +
+            '<td class="font-num text-muted">' + num(r.comp_score) + '</td>' +
+            '<td class="font-num text-muted">' + num(r.paper_score) + '</td>' +
+            '<td><span class="badge ' + (r.above_line ? 'badge-blue">已过线' : 'badge-outline">线下') + '</span></td>' +
+            '</tr>';
+        }
+
+        var html = "";
+        rankData.forEach(function (r, i) {
+          if (i === lineIndex) {
+            var n = term.quota || lineIndex;
+            html += '<tr class="quota-row" aria-label="保研线">' +
+              '<td colspan="8"><div class="quota-line">' +
+              '<span class="quota-label">保研线 · 前 ' + n + ' 名 · ' + num(quotaLine) + ' 分</span>' +
+              '</div></td></tr>';
+          }
+          html += rowHtml(r);
+        });
+        if (lineIndex < 0) {
+          // 全员过线时把保研线放在最后
+          html += '<tr class="quota-row"><td colspan="8"><div class="quota-line">' +
+            '<span class="quota-label">保研线 · ' + num(quotaLine) + ' 分（全部过线）</span>' +
+            '</div></td></tr>';
+        }
+        document.getElementById("rankBody").innerHTML = html;
+
+        /* 底部说明 */
+        var lineRank = lineIndex > 0 ? rankData[lineIndex - 1] : null;
+        document.getElementById("rankFoot").innerHTML =
+          '保研线按学院下达名额 <span class="font-semibold text-ink">' + esc(term.quota ?? "--") + '</span> 人划定，当前为 ' +
+          '<span class="font-num font-semibold text-fdu-red">第 ' + (lineRank ? lineRank.rank : "--") + ' 名 ' + num(quotaLine) + ' 分</span>';
+        document.getElementById("footNote").textContent = "数据口径版本 " + ((term.rule || {}).version || "--");
+      } catch (err) {
+        showError(err);
+      }
+    })();
+  </script>
+</body>
+</html>
