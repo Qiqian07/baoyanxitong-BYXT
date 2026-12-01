@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数据导入管理 · 保研评估系统 | 武汉纺织大学管理学院</title>
+  <script src="tailwind.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "fdu-blue": "#003378",
+            "fdu-blue-dark": "#002a63",
+            "fdu-blue-50": "#eef3fa",
+            "fdu-red": "#a61625",
+            "fdu-red-50": "#fbf1f2",
+            canvas: "#f5f6f8",
+            ink: "#1f2937",
+            muted: "#6b7280",
+            line: "#e7ebf0"
+          },
+          boxShadow: {
+            card: "0 2px 8px rgba(0,0,0,0.06)"
+          },
+          borderRadius: {
+            card: "8px"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js"></script>
+</head>
+<body class="bg-canvas text-ink">
+  <div class="admin-shell">
+    <!-- 左侧导航 -->
+    <aside class="admin-sidebar">
+      <div class="border-b border-white/10 px-5 py-[18px]">
+        <a href="admin-rules.html" class="flex items-center gap-3" aria-label="管理员首页">
+          <span class="relative inline-flex"><span class="hex hex-36 bg-white text-[16px] font-bold text-fdu-blue">纺</span><span class="hex hex-corner" aria-hidden="true"></span></span>
+          <span class="leading-tight">
+            <span class="block text-[14px] font-semibold tracking-wide">保研评估系统</span>
+            <span class="mt-0.5 block text-[10px] text-white/50">管理工作台</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="admin-nav flex-1" aria-label="管理员导航">
+        <div class="admin-nav-label">管理控制台</div>
+        <a href="admin-rules.html" class="admin-nav-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h7M15 18h5" />
+            <circle cx="15" cy="6" r="2" />
+            <circle cx="9" cy="12" r="2" />
+            <circle cx="13" cy="18" r="2" />
+          </svg>
+          规则配置
+        </a>
+        <a href="admin-appeals.html" class="admin-nav-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z" />
+            <path d="M8 9h8M8 13h5" />
+          </svg>
+          申诉处理
+          <span class="ml-auto rounded bg-fdu-red px-1.5 py-0.5 text-[10px] font-medium leading-none text-white">3</span>
+        </a>
+        <a href="admin-import.html" class="admin-nav-link active" aria-current="page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 16V4" />
+            <path d="m7 9 5-5 5 5" />
+            <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+          </svg>
+          数据导入
+        </a>
+
+        <div class="admin-nav-label mt-2">其他</div>
+        <span class="admin-nav-link disabled" aria-disabled="true" title="操作日志将在后续版本开放">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4h16v16H4z" />
+            <path d="M8 8h8M8 12h8M8 16h5" />
+          </svg>
+          操作日志
+        </span>
+        <span class="admin-nav-link disabled" aria-disabled="true" title="系统设置将在后续版本开放">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.1a1.7 1.7 0 0 0 1.1 1.5 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.13.38.35.72.65 1 .3.28.68.42 1.1.4H21v4h-.1a1.7 1.7 0 0 0-1.5.6Z" />
+          </svg>
+          系统设置
+        </span>
+      </nav>
+
+      <div class="border-t border-white/10 p-4">
+        <div class="flex items-center gap-2.5">
+          <span id="sideAvatar" class="hex hex-32 bg-white/15 text-[12px] font-medium text-white">--</span>
+          <div class="leading-tight">
+            <div id="sideName" class="text-[12px] font-medium">--</div>
+            <div class="mt-0.5 text-[10px] text-white/50">超级管理员</div>
+          </div>
+        </div>
+        <a href="#" id="logoutBtn" class="mt-3 inline-flex text-[11px] text-white/50 transition-colors hover:text-white">退出登录</a>
+      </div>
+    </aside>
+
+    <!-- 右侧主体 -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="text-[11px] text-muted">
+          管理员
+          <span class="mx-1.5 text-[#b4bcc7]">/</span>
+          <span class="text-ink">数据导入</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="topTerm" class="badge badge-outline">--</span>
+          <span class="h-4 w-px bg-line"></span>
+          <div class="text-right leading-tight">
+            <div id="topName" class="text-[12px] font-medium">--</div>
+            <div class="mt-0.5 text-[10px] text-muted">管理学院 · 本科教学办</div>
+          </div>
+          <span id="topAvatar" class="hex hex-32 bg-fdu-blue-50 text-[12px] font-medium text-fdu-blue">--</span>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <div class="flex items-end justify-between">
+          <div>
+            <h1 class="text-[26px] font-semibold tracking-tight text-fdu-blue">数据导入管理</h1>
+            <p class="mt-1 text-[12px] text-muted">导入综合成绩、加分材料等基础数据，预检通过后再写入正式库</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnTemplate" class="btn btn-secondary">下载导入模板</button>
+            <span class="badge badge-outline">支持 .csv / .txt</span>
+          </div>
+        </div>
+
+        <!-- 上传区 -->
+        <section class="card mt-4" aria-labelledby="upload-title">
+          <div class="flex items-center justify-between border-b border-line px-5 py-4">
+            <div>
+              <h2 id="upload-title" class="text-[15px] font-semibold text-ink">上传数据文件</h2>
+              <p class="mt-1 text-[11px] text-muted">首次导入建议先下载模板，按字段说明填写后再上传</p>
+            </div>
+            <span class="text-[11px] text-muted">单文件不超过 20MB</span>
+          </div>
+
+          <div class="p-5">
+            <label for="excel-file" class="upload-zone min-h-[218px]">
+              <input id="excel-file" type="file" class="sr-only" accept=".csv,.txt" />
+              <span class="hex hex-48 bg-[#dfeafa] text-fdu-blue">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6" />
+                  <path d="m8 13 8 0M8 17h5" />
+                </svg>
+              </span>
+              <p class="mt-3 text-[14px] text-ink">将 CSV 文件拖拽至此处，或点击上传（表头：student_no,type,title,level,award,award_date,team_rank）</p>
+              <p class="mt-1 text-[11px] text-muted">type 可填中文：竞赛 / 论文 / 专利 / 大创，其余列见说明；单文件不超过 20MB</p>
+              <span class="btn btn-secondary btn-sm mt-3">选择文件</span>
+            </label>
+
+            <div id="uploadInfo" class="mt-3 hidden flex-row items-center gap-2 text-[11px] text-muted">
+              <span class="badge badge-blue">已选择</span>
+              <span id="uploadName" class="text-ink">--</span>
+              <span>·</span>
+              <span id="uploadRows">-- 行</span>
+              <button type="button" id="btnReparse" class="ml-auto text-fdu-blue hover:underline hover:underline-offset-2">重新预检</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 预检报告 -->
+        <section class="card mt-4" aria-labelledby="report-title">
+          <div class="flex items-center justify-between border-b border-line px-5 py-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="report-title" class="text-[15px] font-semibold text-ink">预检报告</h2>
+                <span id="reportBadge" class="badge badge-blue"><span class="status-dot"></span>等待文件</span>
+              </div>
+              <p id="reportFile" class="mt-1 text-[11px] text-muted">上传文件后自动开始预检</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnReparse2" class="btn btn-ghost btn-sm hidden">重新预检</button>
+              <button type="button" class="btn btn-secondary btn-sm">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v12" />
+                  <path d="m7 10 5 5 5-5" />
+                  <path d="M5 21h14" />
+                </svg>
+                下载错误明细
+              </button>
+            </div>
+          </div>
+
+          <!-- 四宫格看板 -->
+          <div class="grid grid-cols-4 gap-4 p-5 pb-4">
+            <div class="rounded-md border border-line bg-[#fbfcfd] p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-muted">总行数</span>
+                <span class="hex hex-28 bg-fdu-blue-50 text-fdu-blue">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 4h16v16H4z" />
+                    <path d="M4 10h16M10 4v16" />
+                  </svg>
+                </span>
+              </div>
+              <div id="pvTotal" class="font-num mt-2 text-[32px] font-semibold leading-none text-fdu-blue">--</div>
+              <p class="mt-1.5 text-[10px] text-muted">本次文件全部数据行</p>
+            </div>
+
+            <div class="rounded-md border border-line bg-[#fbfcfd] p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-muted">有效行</span>
+                <span class="hex hex-28 bg-fdu-blue-50 text-fdu-blue">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 12 4 4L19 6" />
+                  </svg>
+                </span>
+              </div>
+              <div id="pvValid" class="font-num mt-2 text-[32px] font-semibold leading-none text-fdu-blue">--</div>
+              <p class="mt-1.5 text-[10px] text-muted">通过格式与范围校验</p>
+            </div>
+
+            <div class="rounded-md border border-line bg-[#fbfcfd] p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-muted">重复行</span>
+                <span class="hex hex-28 bg-fdu-red-50 text-fdu-red">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="8" y="8" width="12" height="12" rx="1" />
+                    <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+                  </svg>
+                </span>
+              </div>
+              <div id="pvDup" class="font-num mt-2 text-[32px] font-semibold leading-none text-fdu-red">--</div>
+              <p class="mt-1.5 text-[10px] text-muted">学号或姓名组合重复</p>
+            </div>
+
+            <div class="rounded-md border border-line bg-[#fbfcfd] p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-muted">格式错误</span>
+                <span class="hex hex-28 bg-fdu-red-50 text-fdu-red">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 9v4M12 17h.01" />
+                    <path d="M10.3 3.7 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z" />
+                  </svg>
+                </span>
+              </div>
+              <div id="pvErr" class="font-num mt-2 text-[32px] font-semibold leading-none text-fdu-red">--</div>
+              <p class="mt-1.5 text-[10px] text-muted">空值、越界或格式不符</p>
+            </div>
+          </div>
+
+          <!-- 错误明细 -->
+          <div class="border-t border-line px-5 py-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <h3 class="text-[14px] font-semibold text-ink">错误明细</h3>
+                <span id="errCount" class="badge badge-red">-- 条</span>
+              </div>
+              <span id="errHint" class="text-[11px] text-muted">最多展示前 10 条</span>
+            </div>
+
+            <div class="mt-3 overflow-hidden rounded-md border border-line">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="w-[90px]">错误行号</th>
+                    <th class="w-[110px]">错误列</th>
+                    <th>错误原因</th>
+                    <th class="w-[130px]">当前值</th>
+                    <th class="w-[130px]">处理建议</th>
+                  </tr>
+                </thead>
+                <tbody id="errBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 冲突处理 -->
+        <section class="card mt-4" aria-labelledby="conflict-title">
+          <div class="border-b border-line px-5 py-4">
+            <h2 id="conflict-title" class="text-[15px] font-semibold text-ink">冲突处理策略</h2>
+            <p class="mt-1 text-[11px] text-muted">当导入数据与库内记录不一致时，按以下策略处理</p>
+          </div>
+
+          <div class="p-5">
+            <div class="grid grid-cols-3 gap-3">
+              <label class="choice-card">
+                <input type="radio" name="conflict-strategy" value="skip" />
+                <div class="choice-body flex items-start gap-3">
+                  <span class="radio-dot mt-0.5"></span>
+                  <div>
+                    <p class="text-[13px] font-medium text-ink">跳过该行</p>
+                    <p class="mt-1 text-[11px] leading-5 text-muted">保留库内原数据，不导入冲突行</p>
+                  </div>
+                </div>
+              </label>
+
+              <label class="choice-card">
+                <input type="radio" name="conflict-strategy" value="max" checked />
+                <div class="choice-body flex items-start gap-3">
+                  <span class="radio-dot mt-0.5"></span>
+                  <div>
+                    <p class="text-[13px] font-medium text-ink">以最高值为准</p>
+                    <p class="mt-1 text-[11px] leading-5 text-muted">当前版本不支持，等同跳过</p>
+                  </div>
+                </div>
+              </label>
+
+              <label class="choice-card">
+                <input type="radio" name="conflict-strategy" value="overwrite" />
+                <div class="choice-body flex items-start gap-3">
+                  <span class="radio-dot mt-0.5"></span>
+                  <div>
+                    <p class="text-[13px] font-medium text-ink">覆盖库内旧数据</p>
+                    <p class="mt-1 text-[11px] leading-5 text-muted">当前版本不支持，等同跳过</p>
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            <div class="mt-4 flex items-center gap-2 rounded-md bg-fdu-red-50 px-3 py-2.5 text-[11px] text-fdu-red">
+              <svg class="shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 9v4M12 17h.01" />
+                <path d="M10.3 3.7 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.7a2 2 0 0 0-3.4 0Z" />
+              </svg>
+              选择“覆盖库内旧数据”后将无法撤销，请先备份当前版本。
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between border-t border-line bg-[#fbfcfd] px-5 py-3.5">
+            <p id="importSummary" class="text-[11px] text-muted">请先上传文件完成预检</p>
+            <div class="flex items-center gap-3">
+              <button type="button" id="btnCancel" class="btn btn-ghost">清空结果</button>
+              <button type="button" id="btnImport" class="btn btn-primary" disabled>确认入库</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+    /* ============================================================
+       数据导入页 · CSV 预检与入库
+       接口：POST /api/imports/materials/check（只预检不写库）、
+             POST /api/imports/materials（正式导入，仅写预检通过且不重复的行）
+       CSV 表头：student_no,type,title,level,award,award_date,team_rank
+       type 支持中文：竞赛 / 论文 / 专利 / 大创
+       ============================================================ */
+    var importState = { rows: [], report: null };
+
+    var TYPE_MAP = { "竞赛": "COMPETITION", "论文": "PAPER", "专利": "PATENT", "大创": "PROJECT",
+      COMPETITION: "COMPETITION", PAPER: "PAPER", PATENT: "PATENT", PROJECT: "PROJECT" };
+
+    function set(id, v) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = v;
+    }
+
+    /* ---------- CSV 解析 ---------- */
+    function parseCsv(text) {
+      var lines = text.replace(/\r/g, "").split("\n").filter(function (l) { return l.trim(); });
+      if (!lines.length) return [];
+      var head = lines[0].split(",").map(function (h) { return h.trim().toLowerCase(); });
+      return lines.slice(1).map(function (line, i) {
+        var cells = line.split(",").map(function (c) { return c.trim(); });
+        var obj = {};
+        head.forEach(function (h, idx) { obj[h] = cells[idx] || ""; });
+        obj.type = TYPE_MAP[obj.type] || obj.type || "";
+        obj.team_rank = parseInt(obj.team_rank, 10) || 1;
+        return obj;
+      });
+    }
+
+    /* ---------- 预检 ---------- */
+    async function runCheck(rows, fileName) {
+      set("reportBadge", "预检中…");
+      set("reportFile", fileName);
+      try {
+        var res = await api("/api/imports/materials/check", { method: "POST", body: { rows: rows } });
+        var report = res.data || {};
+        importState.report = report;
+        importState.rows = rows;
+
+        set("pvTotal", report.total_rows ?? 0);
+        set("pvValid", report.valid_rows ?? 0);
+        set("pvDup", report.duplicate_rows ?? 0);
+        set("pvErr", report.error_rows ?? 0);
+        set("reportBadge", "预检完成");
+        set("errCount", (report.error_rows || 0) + (report.duplicate_rows || 0) + " 条");
+
+        var problems = (report.results || []).filter(function (r) { return r.status !== "ok"; }).slice(0, 10);
+        document.getElementById("errBody").innerHTML = problems.length
+          ? problems.map(function (r) {
+              return '<tr>' +
+                '<td class="font-num">第 ' + r.row + ' 行</td>' +
+                '<td class="font-medium">' + esc((r.data || {}).type || "-") + '</td>' +
+                '<td><span class="text-fdu-red">' + esc(r.message) + '</span></td>' +
+                '<td class="font-num text-muted">' + esc(((r.data || {}).title || "").slice(0, 12)) + '</td>' +
+                '<td class="text-[12px] text-muted">' + (r.status === "duplicate" ? "按冲突策略处理" : "修正后重新导入") + '</td>' +
+                '</tr>';
+            }).join("")
+          : '<tr><td colspan="5" class="py-6 text-center text-[12px] text-muted">没有错误行，全部可导入</td></tr>';
+
+        set("importSummary",
+          "本次可导入 " + (report.valid_rows || 0) + " 条有效数据，重复 " +
+          (report.duplicate_rows || 0) + " 条，错误 " + (report.error_rows || 0) + " 条");
+        document.getElementById("btnImport").disabled = !(report.valid_rows > 0);
+      } catch (err) {
+        set("reportBadge", "预检失败");
+        showError(err);
+        document.getElementById("btnImport").disabled = true;
+      }
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var rows = parseCsv(String(reader.result || ""));
+        document.getElementById("uploadInfo").classList.remove("hidden");
+        document.getElementById("uploadInfo").classList.add("flex");
+        set("uploadName", file.name);
+        set("uploadRows", rows.length + " 行");
+        if (!rows.length) { set("reportBadge", "文件为空"); return; }
+        runCheck(rows, file.name);
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    /* ---------- 正式入库 ---------- */
+    async function doImport() {
+      var report = importState.report;
+      if (!report || !(report.valid_rows > 0)) return;
+      var btn = document.getElementById("btnImport");
+      btn.disabled = true;
+      btn.textContent = "导入中…";
+      try {
+        var validRows = (report.results || [])
+          .filter(function (r) { return r.status === "ok"; })
+          .map(function (r) { return r.data; });
+        var res = await api("/api/imports/materials", {
+          method: "POST",
+          body: { rows: validRows, skip_duplicates: true, submit: false }
+        });
+        var d = res.data || {};
+        set("importSummary",
+          "入库完成：写入 " + (d.inserted ?? "--") + " 条，跳过 " + (d.skipped ?? "--") +
+          " 条，失败 " + (d.failed ?? "--") + " 条（存为草稿，可在材料页查看）");
+        btn.textContent = "导入完成";
+      } catch (err) {
+        showError(err, "importSummary");
+        btn.disabled = false;
+        btn.textContent = "确认入库";
+      }
+    }
+
+    /* ---------- 模板下载 ---------- */
+    function downloadTemplate() {
+      var csv = "student_no,type,title,level,award,award_date,team_rank\n" +
+        "2023010101,竞赛,全国大学生数学建模竞赛,省级A类,一等奖,2026-09-15,1\n" +
+        "2023010101,论文,基于XX的研究,PAPER,B类,2026-08-01,1";
+      var blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "保研材料导入模板.csv";
+      a.click();
+    }
+
+    /* ---------- 启动 ---------- */
+    (function () {
+      if (!requireRole(["ADMIN"])) return;
+      fillUser();
+      bindLogout();
+      set("sideName", ME.real_name || ME.username);
+      set("sideAvatar", (ME.real_name || "?").slice(0, 1));
+      set("topName", ME.real_name || ME.username);
+      set("topAvatar", (ME.real_name || "?").slice(0, 1));
+
+      api("/api/terms/current").then(function (res) {
+        set("topTerm", (res.data || {}).name || "--");
+      }).catch(function () {});
+
+      var fileInput = document.getElementById("excel-file");
+      fileInput.addEventListener("change", function () { handleFile(fileInput.files[0]); });
+      document.getElementById("btnReparse").addEventListener("click", function () {
+        handleFile(fileInput.files[0]);
+      });
+      document.getElementById("btnReparse2").addEventListener("click", function () {
+        handleFile(fileInput.files[0]);
+      });
+      document.getElementById("btnTemplate").addEventListener("click", downloadTemplate);
+      document.getElementById("btnImport").addEventListener("click", doImport);
+      document.getElementById("btnCancel").addEventListener("click", function () {
+        window.location.reload();
+      });
+    })();
+  </script>
+</body>
+</html>

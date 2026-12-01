@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的成绩 · 保研评估系统 | 武汉纺织大学管理学院</title>
+  <script src="tailwind.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "fdu-blue": "#003378",
+            "fdu-blue-dark": "#002a63",
+            "fdu-blue-50": "#eef3fa",
+            "fdu-red": "#a61625",
+            "fdu-red-50": "#fbf1f2",
+            canvas: "#f5f6f8",
+            ink: "#1f2937",
+            muted: "#6b7280",
+            line: "#e7ebf0"
+          },
+          boxShadow: {
+            card: "0 2px 8px rgba(0,0,0,0.06)"
+          },
+          borderRadius: {
+            card: "8px"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js"></script>
+</head>
+<body class="bg-canvas text-ink">
+  <!-- 顶部导航 -->
+  <header class="sticky top-0 z-40 bg-fdu-blue text-white">
+    <div class="shell flex h-16 items-center">
+      <a href="student-scores.html" class="flex shrink-0 items-center gap-3" aria-label="返回我的成绩">
+        <span class="relative inline-flex"><span class="hex hex-36 bg-white text-[16px] font-bold text-fdu-blue">纺</span><span class="hex hex-corner" aria-hidden="true"></span></span>
+        <span class="leading-tight">
+          <span class="block text-[15px] font-semibold tracking-wide">保研评估系统</span>
+          <span class="mt-0.5 block text-[10px] tracking-[0.06em] text-white/55">武汉纺织大学 · 管理学院</span>
+        </span>
+      </a>
+
+      <nav class="ml-7 flex h-16 items-center" aria-label="学生端导航">
+        <a href="student-scores.html" class="nav-link nav-link-active">我的成绩</a>
+        <a href="student-ranking.html" class="nav-link">排名榜</a>
+        <a href="student-add-material.html" class="nav-link">材料填报</a>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-3">
+        <span id="navRole" class="badge border-white/20 bg-white/10 text-white">学生</span>
+        <span class="h-4 w-px bg-white/15"></span>
+        <div class="text-right leading-tight">
+          <div id="navName" class="text-[12px] font-medium">--</div>
+          <div id="navSub" class="mt-0.5 text-[10px] text-white/55">--</div>
+        </div>
+        <span id="navAvatar" class="hex hex-32 bg-white/15 text-[12px] font-medium text-white">--</span>
+        <a href="#" id="logoutBtn" class="ml-1 text-[11px] text-white/60 transition-colors hover:text-white">退出</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell pb-2 pt-5">
+    <!-- 截止倒计时：3 天内，红色警示 -->
+    <section class="flex items-center rounded-card bg-fdu-red px-5 py-3 text-white shadow-card" aria-label="材料填报截止倒计时">
+      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white/15">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      </span>
+      <div class="ml-3">
+        <p class="text-[13px] leading-5">
+          材料填报截止：<span id="dlTime" class="font-semibold tracking-wide">--</span>
+        </p>
+        <p class="text-[11px] text-white/70">逾期系统将自动关闭修改入口，请预留材料核验时间</p>
+      </div>
+      <div class="ml-auto flex items-center gap-3">
+        <div class="text-right">
+          <div class="text-[10px] tracking-[0.12em] text-white/65">距离截止</div>
+          <div id="dlLeft" class="font-num mt-0.5 text-[19px] font-semibold leading-none">--</div>
+        </div>
+        <span id="dlBadge" class="badge border-white/25 bg-white/10 text-white">--</span>
+      </div>
+    </section>
+
+    <!-- 页面标题 -->
+    <div class="mt-5 flex items-end justify-between">
+      <div>
+        <div class="flex items-center gap-1.5 text-[11px] text-muted">
+          <span>学生端</span>
+          <span class="text-[#b4bcc7]">/</span>
+          <span>我的成绩</span>
+        </div>
+        <div class="mt-1 flex items-center gap-2.5">
+          <h1 class="text-[26px] font-semibold tracking-tight text-fdu-blue">我的成绩</h1>
+          <span id="scStatusBadge" class="badge badge-blue">
+            <span class="status-dot"></span>
+            --
+          </span>
+        </div>
+        <p id="subYear" class="mt-1 text-[12px] text-muted">-- 学年 · 保研综合评估</p>
+      </div>
+      <div class="text-right">
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn btn-secondary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+            导出成绩单
+          </button>
+          <button type="button" class="btn btn-primary" disabled title="复核申请已于 2026-11-05 17:00 关闭">
+            提交复核
+          </button>
+        </div>
+        <p class="mt-1.5 text-[11px] text-muted">复核申请已于 11-05 17:00 关闭</p>
+      </div>
+    </div>
+
+    <!-- 步骤指示器：六边形节点 -->
+    <section class="card mt-4 flex items-center px-5 py-3" aria-label="保研评估进度">
+      <div class="mr-5 shrink-0 text-[11px] font-medium text-muted">评估进度</div>
+      <ol class="flex flex-1 items-center">
+        <li class="flex items-center gap-2 whitespace-nowrap">
+          <span class="hex hex-26 bg-fdu-blue text-white">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m5 12 4 4L19 6" />
+            </svg>
+          </span>
+          <span class="text-[12px] text-ink">资格确认</span>
+        </li>
+        <li class="step-line mx-3" aria-hidden="true"></li>
+        <li class="flex items-center gap-2 whitespace-nowrap">
+          <span class="hex hex-26 bg-fdu-blue text-white text-[11px] font-semibold">2</span>
+          <span class="text-[12px] font-medium text-fdu-blue">材料填报</span>
+          <span id="stepHint" class="hidden text-[11px] text-fdu-red"></span>
+        </li>
+        <li class="step-line mx-3" aria-hidden="true"></li>
+        <li class="flex items-center gap-2 whitespace-nowrap">
+          <span class="hex hex-26 bg-[#e8edf3] text-[11px] font-semibold text-[#7d8a9b]">3</span>
+          <span class="text-[12px] text-[#7d8a9b]">学院审核</span>
+        </li>
+        <li class="step-line mx-3" aria-hidden="true"></li>
+        <li class="flex items-center gap-2 whitespace-nowrap">
+          <span class="hex hex-26 bg-[#e8edf3] text-[11px] font-semibold text-[#7d8a9b]">4</span>
+          <span class="text-[12px] text-[#7d8a9b]">学校公示</span>
+        </li>
+      </ol>
+      <div class="ml-5 shrink-0 text-[11px] text-muted">当前阶段：材料填报</div>
+    </section>
+
+    <!-- 待办条：由接口数据驱动，没有待办时整条隐藏 -->
+    <section id="todoBar" class="card mt-4 hidden flex-row items-center border-l-[3px] border-l-fdu-red px-4 py-3" aria-label="待办事项">
+      <span class="hex hex-32 bg-fdu-red-50 text-[16px] font-semibold text-fdu-red">!</span>
+      <div class="ml-3 min-w-0">
+        <div class="flex items-center gap-2">
+          <h2 id="todoTitle" class="text-[13px] font-semibold text-ink">待办</h2>
+          <span id="todoBadge" class="badge badge-red">待处理</span>
+        </div>
+        <p id="todoDesc" class="mt-0.5 truncate text-[12px] text-muted">--</p>
+      </div>
+      <a href="student-add-material.html" class="btn btn-danger-outline btn-sm ml-auto shrink-0">
+        去处理
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14" />
+          <path d="m13 6 6 6-6 6" />
+        </svg>
+      </a>
+    </section>
+
+    <!-- 综合成绩主卡 -->
+    <section class="relative mt-4 overflow-hidden rounded-card bg-fdu-blue px-7 py-6 text-white shadow-card" aria-label="综合成绩">
+      <div class="flex items-center">
+        <div class="w-[350px] shrink-0">
+          <div class="text-[12px] tracking-[0.08em] text-white/65">综合成绩</div>
+          <div class="mt-1.5 flex items-end gap-2">
+            <span id="scTotal" class="font-num text-[56px] font-semibold leading-none tracking-tight">--</span>
+            <span class="pb-1 text-[13px] text-white/50">/ 100</span>
+          </div>
+          <div class="mt-4 flex items-center gap-4 text-[12px] text-white/70">
+            <span>有效顺位 <strong id="scRankText" class="font-num text-[14px] font-semibold text-white">--</strong></span>
+            <span class="h-3 w-px bg-white/20"></span>
+            <span>材料状态 <strong id="scMatStatus" class="font-medium text-white">--</strong></span>
+          </div>
+        </div>
+
+        <div class="mx-7 h-[86px] w-px shrink-0 bg-white/15"></div>
+
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[12px] text-white/65">成绩构成</span>
+            <span class="text-[11px] text-white/45">权重合计 100%</span>
+          </div>
+          <div class="mt-3 flex h-2 overflow-hidden rounded-sm bg-white/10" aria-hidden="true">
+            <div id="barGpa" class="bg-white" style="width:85%"></div>
+            <div id="barComp" class="bg-[#8fb1d6]" style="width:8%"></div>
+            <div id="barPaper" class="bg-[#5d85b3]" style="width:7%"></div>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between text-[11px] text-white/70">
+            <span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 bg-white"></span>绩点折算 <span id="lgGpa">--</span></span>
+            <span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 bg-[#8fb1d6]"></span>竞赛折算 <span id="lgComp">--</span></span>
+            <span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 bg-[#5d85b3]"></span>论文折算 <span id="lgPaper">--</span></span>
+          </div>
+        </div>
+
+        <div class="ml-8 w-[132px] shrink-0 border-l border-white/15 pl-6">
+          <div class="text-[10px] tracking-wide text-white/50">口径版本</div>
+          <div id="scVersion" class="mt-1 text-[12px] text-white/90">--</div>
+          <div class="mt-3 text-[10px] tracking-wide text-white/50">保研线</div>
+          <div id="scLine" class="mt-1 text-[12px] text-white/90">--</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 三项折算明细 -->
+    <section class="mt-4 grid grid-cols-3 gap-4" aria-label="成绩折算明细">
+      <!-- 绩点 -->
+      <article class="card card-hover p-5">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-3">
+            <span class="hex hex-40 bg-fdu-blue-50 text-fdu-blue">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
+                <path d="M8 7h8M8 11h6" />
+              </svg>
+            </span>
+            <div>
+              <h2 class="text-[15px] font-semibold text-ink">绩点折算</h2>
+              <p id="mGpaSub" class="mt-0.5 text-[11px] text-muted">权重 -- · 教务系统</p>
+            </div>
+          </div>
+          <span id="mGpaBadge" class="badge badge-blue">--</span>
+        </div>
+        <div class="mt-5 flex items-end justify-between">
+          <div>
+            <div id="mGpa" class="font-num text-[30px] font-semibold leading-none text-fdu-blue">--</div>
+            <div class="mt-1.5 text-[11px] text-muted">折算成绩 / 100</div>
+          </div>
+          <div class="text-right">
+            <div id="mGpaW" class="font-num text-[17px] font-semibold text-ink">--</div>
+            <div class="mt-0.5 text-[11px] text-muted">加权得分</div>
+          </div>
+        </div>
+        <div class="mt-4 h-1.5 overflow-hidden rounded-sm bg-[#edf1f6]">
+          <div id="mGpaBar" class="h-full bg-fdu-blue" style="width: 0%"></div>
+        </div>
+        <div class="mt-4 border-t border-line pt-3">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-muted">来源标注</span>
+            <span class="text-[11px] text-muted">GPA <span id="mGpaGpa">--</span> / 5.0</span>
+          </div>
+          <p id="mGpaSrc" class="mt-1 text-[12px] leading-5 text-ink">--</p>
+          <p class="text-[11px] text-muted">绩点 × 20 折算为百分制后按权重计入</p>
+        </div>
+      </article>
+
+      <!-- 竞赛 -->
+      <article class="card card-hover p-5">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-3">
+            <span class="hex hex-40 bg-fdu-blue-50 text-fdu-blue">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 21h8" />
+                <path d="M12 17v4" />
+                <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+                <path d="M7 6H4v2a4 4 0 0 0 4 4" />
+                <path d="M17 6h3v2a4 4 0 0 1-4 4" />
+              </svg>
+            </span>
+            <div>
+              <h2 class="text-[15px] font-semibold text-ink">竞赛折算</h2>
+              <p id="mCompSub" class="mt-0.5 text-[11px] text-muted">权重 -- · 学科竞赛库</p>
+            </div>
+          </div>
+          <span id="mCompBadge" class="badge badge-blue">--</span>
+        </div>
+        <div class="mt-5 flex items-end justify-between">
+          <div>
+            <div id="mComp" class="font-num text-[30px] font-semibold leading-none text-fdu-blue">--</div>
+            <div class="mt-1.5 text-[11px] text-muted">折算成绩 / 100</div>
+          </div>
+          <div class="text-right">
+            <div id="mCompW" class="font-num text-[17px] font-semibold text-ink">--</div>
+            <div class="mt-0.5 text-[11px] text-muted">加权得分</div>
+          </div>
+        </div>
+        <div class="mt-4 h-1.5 overflow-hidden rounded-sm bg-[#edf1f6]">
+          <div id="mCompBar" class="h-full bg-fdu-blue" style="width: 0%"></div>
+        </div>
+        <div class="mt-4 border-t border-line pt-3">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-muted">来源标注</span>
+            <span class="text-[11px] text-muted">按获奖级别 × 系数</span>
+          </div>
+          <p id="mCompSrc" class="mt-1 text-[12px] leading-5 text-ink">--</p>
+          <p class="text-[11px] text-muted">国家级 / 省级 / 校级分别按认定表折算</p>
+        </div>
+      </article>
+
+      <!-- 论文 -->
+      <article class="card card-hover p-5">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-3">
+            <span class="hex hex-40 bg-fdu-blue-50 text-fdu-blue">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                <path d="M14 2v6h6" />
+                <path d="M8 13h8M8 17h5" />
+              </svg>
+            </span>
+            <div>
+              <h2 class="text-[15px] font-semibold text-ink">论文折算</h2>
+              <p id="mPaperSub" class="mt-0.5 text-[11px] text-muted">权重 -- · 论文检索证明</p>
+            </div>
+          </div>
+          <span id="mPaperBadge" class="badge badge-blue">--</span>
+        </div>
+        <div class="mt-5 flex items-end justify-between">
+          <div>
+            <div id="mPaper" class="font-num text-[30px] font-semibold leading-none text-fdu-blue">--</div>
+            <div class="mt-1.5 text-[11px] text-muted">折算成绩 / 100</div>
+          </div>
+          <div class="text-right">
+            <div id="mPaperW" class="font-num text-[17px] font-semibold text-ink">--</div>
+            <div class="mt-0.5 text-[11px] text-muted">加权得分</div>
+          </div>
+        </div>
+        <div class="mt-4 h-1.5 overflow-hidden rounded-sm bg-[#edf1f6]">
+          <div id="mPaperBar" class="h-full bg-fdu-blue" style="width: 0%"></div>
+        </div>
+        <div class="mt-4 border-t border-line pt-3">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-muted">来源标注</span>
+            <span class="text-[11px] text-muted">按分区 × 作者排序</span>
+          </div>
+          <p id="mPaperSrc" class="mt-1 text-[12px] leading-5 text-ink">--</p>
+          <p class="text-[11px] text-muted">以图书馆出具的检索证明为准</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- 成绩明细表 -->
+    <section class="card mt-4" aria-labelledby="detail-title">
+      <div class="flex items-center justify-between border-b border-line px-5 py-4">
+        <div>
+          <h2 id="detail-title" class="text-[15px] font-semibold text-ink">成绩构成明细</h2>
+          <p id="detailFormula" class="mt-1 text-[11px] text-muted">综合成绩 = 绩点折算 × -- + 竞赛折算 × -- + 论文折算 × --</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="detailVersion" class="badge badge-outline">成绩口径 --</span>
+        </div>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="w-[180px]">模块</th>
+            <th class="w-[90px]">权重</th>
+            <th class="w-[120px]">折算成绩</th>
+            <th class="w-[120px]">加权得分</th>
+            <th>数据来源</th>
+          </tr>
+        </thead>
+        <tbody id="detailBody"></tbody>
+      </table>
+
+      <div class="flex items-center justify-between border-t border-line px-5 py-3.5">
+        <p class="text-[11px] text-muted">
+          合计：<span id="scSum" class="font-num font-semibold text-fdu-blue">--</span>
+          <span class="mx-2 text-[#c3cad4]">|</span>
+          成绩保留两位小数，四舍五入
+        </p>
+        <p id="scLineHint" class="text-[11px] text-muted">--</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell flex items-center justify-between py-6 text-[11px] text-[#8b97a6]">
+    <span>© 2026 武汉纺织大学管理学院 · 本科教学办公室</span>
+    <span id="footNote">数据口径版本 --</span>
+  </footer>
+
+  <script>
+    /* ============================================================
+       我的成绩页 · 数据加载
+       接口：/api/students/<学号>（总分、排名、保研线）
+             /api/students/<学号>/scores（三项折算明细）
+             /api/students/<学号>/overview（材料状态与待办）
+             /api/terms/current（批次信息与倒计时）
+       ============================================================ */
+    (async function () {
+      if (!requireRole(["STUDENT"])) return;
+      fillUser();
+      bindLogout();
+
+      var no = ME.student_no;
+
+      // 倒计时每秒刷新
+      var dlLeftEl = document.getElementById("dlLeft");
+      var dlBadgeEl = document.getElementById("dlBadge");
+      var deadlineMs = null;
+      function tick() {
+        if (deadlineMs === null) return;
+        var left = deadlineMs - Date.now();
+        dlLeftEl.textContent = humanLeft(left);
+        var hours = left / 3600000;
+        var urgent = left > 0 && hours <= 72;
+        dlBadgeEl.textContent = left <= 0 ? "已截止" : (urgent ? "最后 3 天" : "填报中");
+        dlBadgeEl.classList.toggle("bg-fdu-red", urgent);
+        dlLeftEl.classList.toggle("text-fdu-red-50", false);
+      }
+      setInterval(tick, 1000);
+
+      try {
+        // 并发拉四个接口
+        var results = await Promise.all([
+          api("/api/students/" + encodeURIComponent(no)),
+          api("/api/students/" + encodeURIComponent(no) + "/scores"),
+          api("/api/students/" + encodeURIComponent(no) + "/overview"),
+          api("/api/terms/current")
+        ]);
+        var stu = results[0].data || {};
+        var sc = results[1].data || {};
+        var ov = results[2].data || {};
+        var term = results[3].data || {};
+
+        if (results[0].code !== 0 || results[1].code !== 0) throw new Error("接口返回异常，请刷新重试");
+
+        /* ---- 顶栏与标题 ---- */
+        document.getElementById("subYear").textContent = (term.year || "") + " 学年 · " + (term.name || "保研综合评估");
+        document.getElementById("scStatusBadge").innerHTML =
+          '<span class="status-dot"></span>' + esc(stu.from_snapshot ? "已发布锁定" : "填报中");
+
+        /* ---- 倒计时 ---- */
+        document.getElementById("dlTime").textContent = term.deadline_at || "--";
+        var dl = parseTime(term.deadline_at);
+        deadlineMs = dl ? dl.getTime() : null;
+        tick();
+
+        /* ---- 综合成绩卡 ---- */
+        document.getElementById("scTotal").textContent = num(stu.total);
+        document.getElementById("scRankText").textContent = stu.rank + " / " + stu.rank_total;
+        var counts = stu.counts || {};
+        var matStatus = (counts.approved || 0) + " 通过 / " + (counts.total || 0) + " 材料";
+        document.getElementById("scMatStatus").textContent = matStatus;
+
+        var rule = stu.rule || {};
+        var mods = {};
+        (sc.modules || []).forEach(function (m) { mods[m.key] = m; });
+
+        var gpa = mods.gpa || {}, comp = mods.comp || {}, paper = mods.paper || {};
+        document.getElementById("barGpa").style.width = (rule.gpa_weight || 0) + "%";
+        document.getElementById("barComp").style.width = (rule.comp_weight || 0) + "%";
+        document.getElementById("barPaper").style.width = (rule.paper_weight || 0) + "%";
+        document.getElementById("lgGpa").textContent = num(rule.gpa_weight, 0) + "% · " + num(gpa.weighted);
+        document.getElementById("lgComp").textContent = num(rule.comp_weight, 0) + "% · " + num(comp.weighted);
+        document.getElementById("lgPaper").textContent = num(rule.paper_weight, 0) + "% · " + num(paper.weighted);
+        document.getElementById("scVersion").textContent = (rule.version || sc.rule_version || "--") + " · 已锁定";
+        document.getElementById("scLine").textContent = num(stu.quota_line);
+        document.getElementById("footNote").textContent = "数据口径版本 " + (rule.version || "--");
+
+        /* ---- 三张折算卡 ---- */
+        function fillCard(prefix, m, weight, extra) {
+          document.getElementById(prefix).textContent = num(m.score);
+          document.getElementById(prefix + "W").textContent = num(m.weighted);
+          document.getElementById(prefix + "Bar").style.width = Math.min(100, Number(m.score) || 0) + "%";
+          document.getElementById(prefix + "Sub").textContent = "权重 " + num(weight, 0) + "% · " + (m.source || "--");
+          document.getElementById(prefix + "Src").textContent = (m.source || "--");
+          document.getElementById(prefix + "Badge").textContent = "已计入";
+        }
+        fillCard("mGpa", gpa, rule.gpa_weight);
+        document.getElementById("mGpaGpa").textContent = num(sc.gpa);
+        fillCard("mComp", comp, rule.comp_weight);
+        fillCard("mPaper", paper, rule.paper_weight);
+
+        /* ---- 明细表 ---- */
+        document.getElementById("detailFormula").textContent =
+          "综合成绩 = 绩点折算 × " + num(rule.gpa_weight, 0) + "% + 竞赛折算 × " + num(rule.comp_weight, 0) +
+          "% + 论文折算 × " + num(rule.paper_weight, 0) + "%";
+        document.getElementById("detailVersion").textContent = "成绩口径 " + (rule.version || "--");
+        document.getElementById("detailBody").innerHTML = [
+          ["绩点折算", rule.gpa_weight, gpa, "教务系统成绩库"],
+          ["竞赛折算", rule.comp_weight, comp, "学科竞赛认定"],
+          ["论文折算", rule.paper_weight, paper, "论文检索证明"]
+        ].map(function (row) {
+          return '<tr>' +
+            '<td class="font-medium">' + esc(row[0]) + '</td>' +
+            '<td class="font-num text-muted">' + num(row[1], 0) + '%</td>' +
+            '<td class="font-num score-strong">' + num(row[2].score) + '</td>' +
+            '<td class="font-num">' + num(row[2].weighted) + '</td>' +
+            '<td class="text-muted">' + esc(row[2].source || row[3]) + '</td>' +
+            '</tr>';
+        }).join("");
+        document.getElementById("scSum").textContent = num(sc.total);
+
+        /* ---- 保研线提示 ---- */
+        var gap = stu.gap_to_line;
+        document.getElementById("scLineHint").textContent =
+          gap === null || gap === undefined ? "保研线以发布数据为准" :
+          gap > 0 ? "距保研线还差 " + num(gap) + " 分（保研线 " + num(stu.quota_line) + "）"
+                  : "已达到保研线（" + num(stu.quota_line) + "）";
+
+        /* ---- 待办条 ---- */
+        var pending = (ov.needs_confirm || []).length;
+        var rejected = (ov.rejected || []).length;
+        var submitted = (ov.pending || []).length;
+        var hint = [];
+        if (pending) hint.push("需确认疑似重复 " + pending + " 项");
+        if (rejected) hint.push("被驳回待修改 " + rejected + " 项");
+        if (submitted) hint.push("审核中 " + submitted + " 项");
+        if (hint.length) {
+          document.getElementById("stepHint").textContent = hint.join(" · ");
+          document.getElementById("stepHint").classList.remove("hidden");
+          document.getElementById("todoBar").classList.remove("hidden");
+          document.getElementById("todoBar").classList.add("flex");
+          document.getElementById("todoTitle").textContent = "待办 · " + hint.length + " 项需要处理";
+          document.getElementById("todoDesc").textContent = hint.join("；");
+        }
+      } catch (err) {
+        showError(err);
+      }
+    })();
+  </script>
+</body>
+</html>
+
+

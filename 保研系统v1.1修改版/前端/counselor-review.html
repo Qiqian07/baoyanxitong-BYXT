@@ -1,0 +1,538 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>材料审核 · 保研评估系统 | 武汉纺织大学管理学院</title>
+  <script src="tailwind.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "fdu-blue": "#003378",
+            "fdu-blue-dark": "#002a63",
+            "fdu-blue-50": "#eef3fa",
+            "fdu-red": "#a61625",
+            "fdu-red-50": "#fbf1f2",
+            canvas: "#f5f6f8",
+            ink: "#1f2937",
+            muted: "#6b7280",
+            line: "#e7ebf0"
+          },
+          boxShadow: {
+            card: "0 2px 8px rgba(0,0,0,0.06)"
+          },
+          borderRadius: {
+            card: "8px"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js"></script>
+</head>
+<body class="bg-canvas text-ink">
+  <!-- 顶部导航 -->
+  <header class="sticky top-0 z-40 bg-fdu-blue text-white">
+    <div class="shell flex h-16 items-center">
+      <a href="counselor-review.html" class="flex shrink-0 items-center gap-3" aria-label="返回材料审核">
+        <span class="relative inline-flex"><span class="hex hex-36 bg-white text-[16px] font-bold text-fdu-blue">纺</span><span class="hex hex-corner" aria-hidden="true"></span></span>
+        <span class="leading-tight">
+          <span class="block text-[15px] font-semibold tracking-wide">保研评估系统</span>
+          <span class="mt-0.5 block text-[10px] tracking-[0.06em] text-white/55">武汉纺织大学 · 管理学院</span>
+        </span>
+      </a>
+
+      <nav class="ml-7 flex h-16 items-center" aria-label="辅导员端导航">
+        <a href="counselor-review.html" class="nav-link nav-link-active">材料审核</a>
+        <span class="nav-link nav-link-disabled" aria-disabled="true" title="审核记录功能将在下一版本开放">审核记录</span>
+        <span class="nav-link nav-link-disabled" aria-disabled="true" title="数据看板功能将在下一版本开放">数据看板</span>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-3">
+        <span id="navRole" class="badge border-white/20 bg-white/10 text-white">辅导员</span>
+        <span class="h-4 w-px bg-white/15"></span>
+        <div class="text-right leading-tight">
+          <div id="navName" class="text-[12px] font-medium">--</div>
+          <div id="navSub" class="mt-0.5 text-[10px] text-white/55">管理学院 · 本科教学办</div>
+        </div>
+        <span id="navAvatar" class="hex hex-32 bg-white/15 text-[12px] font-medium text-white">--</span>
+        <a href="#" id="logoutBtn" class="ml-1 text-[11px] text-white/60 transition-colors hover:text-white">退出</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell pb-2 pt-5">
+    <!-- 页面标题与统计 -->
+    <div class="flex items-end justify-between">
+      <div>
+        <div class="flex items-center gap-1.5 text-[11px] text-muted">
+          <span>辅导员端</span>
+          <span class="text-[#b4bcc7]">/</span>
+          <span>材料审核</span>
+        </div>
+        <div class="mt-1 flex items-center gap-2.5">
+          <h1 class="text-[26px] font-semibold tracking-tight text-fdu-blue">材料审核</h1>
+          <span class="badge badge-outline">2025—2026 学年</span>
+        </div>
+        <p class="mt-1 text-[12px] text-muted">管理学院 · 工商管理 2023 级 · 按提交时间排序</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="card flex h-[52px] items-center px-4">
+          <span class="text-[11px] text-muted">待审核</span>
+          <span id="statPending" class="font-num ml-2 text-[19px] font-semibold text-fdu-blue">--</span>
+        </div>
+        <div class="card flex h-[52px] items-center px-4">
+          <span class="text-[11px] text-muted">已通过</span>
+          <span id="statApproved" class="font-num ml-2 text-[19px] font-semibold text-fdu-red">--</span>
+        </div>
+        <div class="card flex h-[52px] items-center px-4">
+          <span class="text-[11px] text-muted">已驳回</span>
+          <span id="statRejected" class="font-num ml-2 text-[19px] font-semibold text-ink">--</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4 grid grid-cols-[360px_1fr] items-start gap-4">
+      <!-- 左：筛选与列表 -->
+      <aside class="card flex h-[768px] flex-col overflow-hidden" aria-label="材料列表">
+        <div class="border-b border-line p-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[14px] font-semibold text-ink">材料列表</h2>
+            <span class="badge badge-gray">共 8 条</span>
+          </div>
+          <div class="relative mt-3">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8b97a6]">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </span>
+            <input id="searchInput" type="search" class="input h-9 pl-9 text-[12px]" placeholder="搜索姓名 / 学号 / 班级" aria-label="搜索材料" />
+          </div>
+          <div class="mt-3 flex items-center gap-1">
+            <button type="button" data-tab="SUBMITTED" id="tabFirst" class="h-7 rounded bg-fdu-blue px-2.5 text-[11px] font-medium text-white">待审核 --</button>
+            <button type="button" data-tab="APPROVED" class="tab-btn h-7 rounded px-2.5 text-[11px] text-muted transition-colors hover:bg-[#f3f6f9] hover:text-fdu-blue">已通过 --</button>
+            <button type="button" data-tab="REJECTED" class="tab-btn h-7 rounded px-2.5 text-[11px] text-muted transition-colors hover:bg-[#f3f6f9] hover:text-fdu-blue">已驳回 --</button>
+            <button type="button" data-tab="TIMEOUT" class="tab-btn h-7 rounded px-2.5 text-[11px] text-muted transition-colors hover:bg-[#f3f6f9] hover:text-fdu-blue">超时 --</button>
+          </div>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="text-[11px] text-muted">按提交时间倒序</span>
+            <select class="select h-7 w-[112px] text-[11px]" aria-label="排序方式">
+              <option>最近提交</option>
+              <option>综合成绩</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="scroll-thin flex-1 overflow-y-auto">
+          <div id="reviewList"></div>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-line bg-[#fbfcfd] px-4 py-2.5 text-[10px] text-muted">
+          <span>按提交时间正序</span>
+          <span id="listReviewer">--</span>
+        </div>
+      </aside>
+
+      <!-- 右：审核详情 -->
+      <section class="card overflow-hidden" aria-labelledby="review-detail-title">
+        <div class="relative border-b border-line px-5 py-4">
+          <!-- 申诉中六边形标签 -->
+          <div id="detailHex" class="hidden"></div>
+
+          <div class="flex items-start gap-4 pr-24">
+            <span id="detailAvatar" class="hex hex-48 bg-fdu-blue-50 text-[17px] font-semibold text-fdu-blue">--</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h2 id="detailName" class="text-[19px] font-semibold text-ink">--</h2>
+                <span class="badge badge-outline">学生</span>
+                <span id="detailNo" class="text-[11px] text-muted">--</span>
+              </div>
+              <p id="detailClass" class="mt-1 text-[11px] text-muted">--</p>
+              <p id="detailMeta" class="mt-1 text-[11px] text-muted">--</p>
+            </div>
+
+            <div class="ml-auto flex items-start gap-8 pr-1 text-right">
+              <div>
+                <div class="text-[10px] text-muted">综合成绩</div>
+                <div id="detailScore" class="font-num mt-0.5 text-[22px] font-semibold leading-none text-fdu-blue">--</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-muted">有效顺位</div>
+                <div id="detailRank" class="font-num mt-0.5 text-[22px] font-semibold leading-none text-ink">--</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-5 pb-5">
+          <!-- 疑似重复 / 超时提示：有内容时显示 -->
+          <div id="dupAlert" class="mt-4 hidden border-l-[3px] border-fdu-red bg-fdu-red-50 px-4 py-3">
+            <div class="flex items-center gap-2">
+              <span id="dupAlertBadge" class="badge badge-red">提示</span>
+              <span id="dupAlertText" class="text-[12px] font-medium text-[#6b3037]">--</span>
+            </div>
+            <p id="dupAlertDesc" class="mt-1 text-[11px] leading-5 text-[#7c5156]">--</p>
+          </div>
+
+          <!-- 材料清单 -->
+          <div class="mt-5 flex items-end justify-between">
+            <div>
+              <h3 class="text-[14px] font-semibold text-ink">材料清单</h3>
+              <p id="matSummary" class="mt-1 text-[11px] text-muted">--</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 21h14" />
+              </svg>
+              下载全部材料
+            </button>
+          </div>
+
+          <div class="mt-3 overflow-hidden rounded-md border border-line">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="w-[150px]">材料项</th>
+                  <th>文件</th>
+                  <th class="w-[130px]">提交时间</th>
+                  <th class="w-[150px]">审核人（占位）</th>
+                  <th class="w-[100px]">状态</th>
+                </tr>
+              </thead>
+              <tbody>
+<tr id="matRows"></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 审核意见 -->
+          <div class="mt-5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[14px] font-semibold text-ink">审核意见</h3>
+              <span id="reviewLockHint" class="hidden text-[11px] text-fdu-red"></span>
+            </div>
+
+            <div class="mt-3 grid grid-cols-[220px_1fr] gap-4">
+              <div>
+                <label for="reject-reason" class="field-label">
+                  驳回理由
+                  <span class="font-normal text-muted">（驳回时必填）</span>
+                </label>
+                <select id="reject-reason" class="select" disabled>
+                  <option>请选择驳回理由</option>
+                  <option>材料不完整</option>
+                  <option>信息与原件不符</option>
+                  <option>不符合认定口径</option>
+                  <option>其他</option>
+                </select>
+              </div>
+              <div>
+                <label for="review-note" class="field-label">
+                  补充说明
+                  <span class="font-normal text-muted">（不少于 20 字）</span>
+                </label>
+                <textarea id="review-note" class="textarea" rows="3" disabled placeholder="选填，会展示给学生"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-line bg-[#fbfcfd] px-5 py-3.5">
+          <p id="detailFooterInfo" class="text-[11px] text-muted">--</p>
+          <div class="flex items-center gap-3">
+            <button type="button" id="btnReject" class="btn btn-danger-outline">
+              驳回
+            </button>
+            <button type="button" id="btnApprove" class="btn btn-primary">
+              通过
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="shell flex items-center justify-between py-6 text-[11px] text-[#8b97a6]">
+    <span>© 2026 武汉纺织大学管理学院 · 本科教学办公室</span>
+    <span id="footNote">数据口径版本 --</span>
+  </footer>
+  <script>
+    /* ============================================================
+       材料审核页 · 数据加载与审核操作
+       接口：/api/review/todos?status=（按状态查材料）、/api/review/summary（统计）、
+             POST /api/review/materials/<id>/approve、/reject（审核动作）、
+             /api/students/<学号>（学生综合成绩）
+       注意：V1.1 按“单份材料”审核，左列表一条 = 一份待审材料。
+       ============================================================ */
+    var state = { tab: "SUBMITTED", items: [], selected: null, stuCache: {} };
+
+    function statusBadge(status) {
+      var map = {
+        SUBMITTED: ["badge-blue", "待审核"],
+        APPROVED: ["badge-blue", "已通过"],
+        REJECTED: ["badge-red", "已驳回"],
+        TIMEOUT: ["badge-gray", "审核超时"]
+      };
+      var m = map[status] || ["badge-gray", status];
+      return '<span class="badge ' + m[0] + '">' + esc(m[1]) + '</span>';
+    }
+
+    /* ---------- 左列表 ---------- */
+    function itemHtml(m, active) {
+      var initial = (m.student_name || "?").slice(0, 1);
+      var time = (m.submitted_at || "").slice(5, 16);
+      return '<button type="button" data-id="' + m.id + '" class="review-item' + (active ? " active" : "") + '">' +
+        '<div class="flex gap-3">' +
+          '<span class="hex hex-36 ' + (active ? "bg-white" : "bg-fdu-blue-50") + ' text-[13px] font-semibold text-fdu-blue">' + esc(initial) + '</span>' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="flex items-center gap-2">' +
+              '<span class="text-[13px] ' + (active ? "font-semibold text-fdu-blue" : "font-medium") + '">' + esc(m.student_name) + '</span>' +
+              statusBadge(m.status) +
+              (m.dup_flag ? '<span class="badge badge-red">疑似重复</span>' : '') +
+              '<span class="ml-auto text-[10px] text-muted">' + esc(time) + '</span>' +
+            '</div>' +
+            '<div class="mt-1 truncate text-[11px] text-muted">' + esc(m.class_name || "") + ' · ' + esc(m.student_no) + '</div>' +
+            '<div class="mt-1.5 flex items-center gap-2 text-[11px]">' +
+              '<span class="text-ink">' + esc(m.type_label || "") + ' · ' + esc(m.title || "") + '</span>' +
+              (m.review_timeout ? '<span class="ml-auto font-medium text-fdu-red">已超时</span>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</button>';
+    }
+
+    function renderList() {
+      var box = document.getElementById("reviewList");
+      if (!state.items.length) {
+        box.innerHTML = '<div class="px-4 py-10 text-center text-[12px] text-muted">该状态下暂无材料</div>';
+        return;
+      }
+      box.innerHTML = state.items.map(function (m) {
+        return itemHtml(m, state.selected && state.selected.id === m.id);
+      }).join("");
+      box.querySelectorAll(".review-item").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = Number(btn.dataset.id);
+          state.selected = state.items.filter(function (x) { return x.id === id; })[0] || null;
+          renderList();
+          renderDetail();
+        });
+      });
+      if (!state.selected && state.items.length) {
+        state.selected = state.items[0];
+        box.querySelector(".review-item").classList.add("active");
+        renderDetail();
+      }
+    }
+
+    /* ---------- 右详情 ---------- */
+    async function renderDetail() {
+      var m = state.selected;
+      var set = function (id, v) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = v;
+      };
+      if (!m) {
+        set("detailName", "未选择材料");
+        set("detailNo", "--");
+        return;
+      }
+      set("detailName", m.student_name);
+      set("detailNo", m.student_no);
+      set("detailClass", (m.class_name || "") + " · " + (m.major || "") + " · 管理学院");
+      set("detailMeta", (m.type_label || "") + " · " + (m.title || ""));
+      set("detailAvatar", (m.student_name || "?").slice(0, 1));
+      set("detailScore", num(m.score) === "--" ? "--" : num(m.score));
+
+      /* 学生综合成绩：有缓存用缓存，没有再请求 */
+      var stu = state.stuCache[m.student_no];
+      if (!stu) {
+        try {
+          var res = await api("/api/students/" + encodeURIComponent(m.student_no));
+          stu = res.data || {};
+          state.stuCache[m.student_no] = stu;
+        } catch (e) { stu = {}; }
+      }
+      set("detailRank", (stu.rank ?? "--") + (stu.rank_total ? " / " + stu.rank_total : ""));
+      if (stu.total !== undefined && stu.total !== null) {
+        set("detailScore", num(stu.total));
+      }
+
+      /* 疑似重复 / 超时提示 */
+      var alertBox = document.getElementById("dupAlert");
+      if (m.dup_flag || m.review_timeout) {
+        alertBox.classList.remove("hidden");
+        document.getElementById("dupAlertBadge").textContent = m.dup_flag ? "疑似重复" : "审核超时";
+        document.getElementById("dupAlertText").textContent =
+          m.dup_flag ? ("《" + m.title + "》与他人在审材料疑似重复") : ("已超过 " + (m.review_timeout_hours || 48) + " 小时未处理");
+        document.getElementById("dupAlertDesc").textContent =
+          m.dup_flag ? (m.dup_note || "请核对该成果的独立完成情况，再给出审核结论。")
+                     : "请优先处理，超时材料会被标记并提醒学院管理员。";
+      } else {
+        alertBox.classList.add("hidden");
+      }
+
+      /* 申诉标签位：V1.1 无申诉，用于显示状态 */
+      var hex = document.getElementById("detailHex");
+      hex.className = "hex hex-64 absolute right-5 top-4 text-white " + (m.status === "REJECTED" ? "bg-fdu-red" : "bg-fdu-blue");
+      hex.innerHTML = '<span class="text-[11px] font-semibold tracking-wide">' + esc(m.status_label || "") + '</span>';
+      hex.classList.remove("hidden");
+
+      /* 材料明细行（当前选中的这一份） */
+      set("matSummary", "材料编号 " + (m.material_no || "--") + " · " + (m.type_label || "") + " · 提交于 " + (m.submitted_at || "--"));
+      var files = m.files || [];
+      var fileHtml = files.length
+        ? files.map(function (f) {
+            var name = (f.file_name || f.name || "附件");
+            var ext = (name.split(".").pop() || "").toUpperCase().slice(0, 4);
+            return '<span class="inline-flex items-center gap-1.5 text-[12px] text-ink">' +
+              '<span class="flex h-5 w-4 items-center justify-center rounded-[2px] bg-[#f4f6f8] text-[8px] font-semibold text-[#8a95a3]">' + esc(ext) + '</span>' +
+              esc(name) + '</span>';
+          }).join('<br>')
+        : '<span class="text-[11px] text-muted">无附件</span>';
+      document.getElementById("matRows").outerHTML =
+        '<tr id="matRows">' +
+        '<td class="font-medium">' + esc(m.title || "") + '</td>' +
+        '<td>' + fileHtml + '</td>' +
+        '<td class="font-num text-[11px] text-muted">' + esc((m.submitted_at || "").slice(5, 16)) + '</td>' +
+        '<td class="text-[11px] text-muted">' + esc(m.reviewer || "待审核") + '</td>' +
+        '<td>' + statusBadge(m.status) + '</td>' +
+        '</tr>';
+
+      /* 审核表单与按钮：只有 SUBMITTED 可以操作 */
+      var editable = m.status === "SUBMITTED";
+      document.getElementById("reject-reason").disabled = !editable;
+      document.getElementById("review-note").disabled = !editable;
+      document.getElementById("btnReject").disabled = !editable;
+      document.getElementById("btnApprove").disabled = !editable;
+      var lock = document.getElementById("reviewLockHint");
+      lock.textContent = editable ? "" : "当前状态不可修改审核结论";
+      lock.classList.toggle("hidden", editable);
+
+      set("detailFooterInfo",
+        "当前审核人：" + (ME.real_name || ME.username) +
+        (editable ? "" : " · 审核/提交时间 " + (m.reviewed_at || m.submitted_at || "--")));
+    }
+
+    /* ---------- 统计与列表加载 ---------- */
+    async function loadAll() {
+      try {
+        var sumRes = await api("/api/review/summary");
+        var sum = sumRes.data || {};
+        var c = sum.counts || {};
+        document.getElementById("statPending").textContent = c.pending ?? 0;
+        document.getElementById("statApproved").textContent = c.approved ?? 0;
+        document.getElementById("statRejected").textContent = c.rejected ?? 0;
+        document.getElementById("listReviewer").textContent = ME.real_name || ME.username;
+
+        /* tab 计数：待审核 = pending，其余三个单独查（数量小，直接取 total） */
+        var tabIds = { SUBMITTED: 0, APPROVED: 0, REJECTED: 0, TIMEOUT: 0 };
+        tabIds.SUBMITTED = c.pending || 0;
+        var others = await Promise.all(["APPROVED", "REJECTED", "TIMEOUT"].map(function (st) {
+          return api("/api/review/todos?status=" + st + "&page_size=1");
+        }));
+        tabIds.APPROVED = others[0].data.total || 0;
+        tabIds.REJECTED = others[1].data.total || 0;
+        tabIds.TIMEOUT = others[2].data.total || 0;
+        document.getElementById("tabFirst").textContent = "待审核 " + tabIds.SUBMITTED;
+        var tabBtns = document.querySelectorAll(".tab-btn");
+        if (tabBtns[0]) tabBtns[0].textContent = "已通过 " + tabIds.APPROVED;
+        if (tabBtns[1]) tabBtns[1].textContent = "已驳回 " + tabIds.REJECTED;
+        if (tabBtns[2]) tabBtns[2].textContent = "超时 " + tabIds.TIMEOUT;
+        document.getElementById("footNote").textContent = "数据口径版本 " + ((sum.term || {}).version || "V1.1");
+
+        await loadList();
+      } catch (err) {
+        showError(err);
+      }
+    }
+
+    async function loadList() {
+      try {
+        var res = await api("/api/review/todos?status=" + state.tab + "&page_size=200");
+        state.items = (res.data || {}).list || [];
+        state.selected = null;
+        renderList();
+      } catch (err) {
+        showError(err);
+      }
+    }
+
+    /* ---------- Tab 切换 ---------- */
+    var allTabs = [document.getElementById("tabFirst")].concat(
+      Array.prototype.slice.call(document.querySelectorAll(".tab-btn")));
+    allTabs.forEach(function (btn) {
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        state.tab = btn.dataset.tab;
+        allTabs.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("bg-fdu-blue", on);
+          b.classList.toggle("text-white", on);
+          b.classList.toggle("text-muted", !on);
+        });
+        loadList();
+      });
+    });
+
+    /* ---------- 搜索过滤（前端过滤当前列表） ---------- */
+    document.getElementById("searchInput").addEventListener("input", function (event) {
+      var kw = event.target.value.trim().toLowerCase();
+      var shown = state.items.filter(function (m) {
+        return !kw || (m.student_name || "").toLowerCase().indexOf(kw) >= 0 ||
+          (m.student_no || "").indexOf(kw) >= 0 || (m.class_name || "").indexOf(kw) >= 0 ||
+          (m.title || "").indexOf(kw) >= 0;
+      });
+      var backup = state.items;
+      state.items = shown;
+      renderList();
+      state.items = backup;
+    });
+
+    /* ---------- 通过 / 驳回 ---------- */
+    async function doReview(action) {
+      var m = state.selected;
+      if (!m) return;
+      var body = {};
+      if (action === "reject") {
+        var reason = document.getElementById("reject-reason").value;
+        var note = document.getElementById("review-note").value.trim();
+        if (!reason || reason === "请选择驳回理由") {
+          document.getElementById("review-note").value = "请先选择驳回理由（reason）";
+          document.getElementById("review-note").focus();
+          return;
+        }
+        body.reason = reason + (note ? "；" + note : "");
+      }
+      try {
+        document.getElementById("btnApprove").disabled = true;
+        document.getElementById("btnReject").disabled = true;
+        await api("/api/review/materials/" + m.id + "/" + action, { method: "POST", body: body });
+        state.selected = null;
+        await loadAll();
+      } catch (err) {
+        showError(err);
+        document.getElementById("btnApprove").disabled = false;
+        document.getElementById("btnReject").disabled = false;
+      }
+    }
+    document.getElementById("btnApprove").addEventListener("click", function () { doReview("approve"); });
+    document.getElementById("btnReject").addEventListener("click", function () { doReview("reject"); });
+
+    /* ---------- 启动 ---------- */
+    (function () {
+      if (!requireRole(["COUNSELOR", "ADMIN"])) return;
+      fillUser();
+      bindLogout();
+      loadAll();
+    })();
+  </script>
+</body>
+</html>

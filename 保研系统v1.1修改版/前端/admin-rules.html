@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>规则配置 · 保研评估系统 | 武汉纺织大学管理学院</title>
+  <script src="tailwind.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "fdu-blue": "#003378",
+            "fdu-blue-dark": "#002a63",
+            "fdu-blue-50": "#eef3fa",
+            "fdu-red": "#a61625",
+            "fdu-red-50": "#fbf1f2",
+            canvas: "#f5f6f8",
+            ink: "#1f2937",
+            muted: "#6b7280",
+            line: "#e7ebf0"
+          },
+          boxShadow: {
+            card: "0 2px 8px rgba(0,0,0,0.06)"
+          },
+          borderRadius: {
+            card: "8px"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js"></script>
+</head>
+<body class="bg-canvas text-ink">
+  <div class="admin-shell">
+    <!-- 左侧导航 -->
+    <aside class="admin-sidebar">
+      <div class="border-b border-white/10 px-5 py-[18px]">
+        <a href="admin-rules.html" class="flex items-center gap-3" aria-label="管理员首页">
+          <span class="relative inline-flex"><span class="hex hex-36 bg-white text-[16px] font-bold text-fdu-blue">纺</span><span class="hex hex-corner" aria-hidden="true"></span></span>
+          <span class="leading-tight">
+            <span class="block text-[14px] font-semibold tracking-wide">保研评估系统</span>
+            <span class="mt-0.5 block text-[10px] text-white/50">管理工作台</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="admin-nav flex-1" aria-label="管理员导航">
+        <div class="admin-nav-label">管理控制台</div>
+        <a href="admin-rules.html" class="admin-nav-link active" aria-current="page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h7M15 18h5" />
+            <circle cx="15" cy="6" r="2" />
+            <circle cx="9" cy="12" r="2" />
+            <circle cx="13" cy="18" r="2" />
+          </svg>
+          规则配置
+        </a>
+        <a href="admin-appeals.html" class="admin-nav-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z" />
+            <path d="M8 9h8M8 13h5" />
+          </svg>
+          申诉处理
+          <span id="appealBadge" class="ml-auto rounded bg-fdu-red px-1.5 py-0.5 text-[10px] font-medium leading-none text-white hidden">0</span>
+        </a>
+        <a href="admin-import.html" class="admin-nav-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 16V4" />
+            <path d="m7 9 5-5 5 5" />
+            <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+          </svg>
+          数据导入
+        </a>
+
+        <div class="admin-nav-label mt-2">其他</div>
+        <span class="admin-nav-link disabled" aria-disabled="true" title="操作日志将在后续版本开放">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 4h16v16H4z" />
+            <path d="M8 8h8M8 12h8M8 16h5" />
+          </svg>
+          操作日志
+        </span>
+        <span class="admin-nav-link disabled" aria-disabled="true" title="系统设置将在后续版本开放">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.1a1.7 1.7 0 0 0 1.1 1.5 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.13.38.35.72.65 1 .3.28.68.42 1.1.4H21v4h-.1a1.7 1.7 0 0 0-1.5.6Z" />
+          </svg>
+          系统设置
+        </span>
+      </nav>
+
+      <div class="border-t border-white/10 p-4">
+        <div class="flex items-center gap-2.5">
+          <span id="sideAvatar" class="hex hex-32 bg-white/15 text-[12px] font-medium text-white">--</span>
+          <div class="leading-tight">
+            <div id="sideName" class="text-[12px] font-medium">--</div>
+            <div class="mt-0.5 text-[10px] text-white/50">超级管理员</div>
+          </div>
+        </div>
+        <a href="#" id="logoutBtn" class="mt-3 inline-flex text-[11px] text-white/50 transition-colors hover:text-white">退出登录</a>
+      </div>
+    </aside>
+
+    <!-- 右侧主体 -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="text-[11px] text-muted">
+          管理员
+          <span class="mx-1.5 text-[#b4bcc7]">/</span>
+          <span class="text-ink">规则配置</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="topTerm" class="badge badge-outline">--</span>
+          <span class="h-4 w-px bg-line"></span>
+          <div class="text-right leading-tight">
+            <div id="topName" class="text-[12px] font-medium">--</div>
+            <div class="mt-0.5 text-[10px] text-muted">管理学院 · 本科教学办</div>
+          </div>
+          <span id="topAvatar" class="hex hex-32 bg-fdu-blue-50 text-[12px] font-medium text-fdu-blue">--</span>
+        </div>
+      </header>
+
+      <main class="admin-content pb-[92px]">
+        <div class="flex items-end justify-between">
+          <div>
+            <h1 class="text-[26px] font-semibold tracking-tight text-fdu-blue">规则配置</h1>
+            <p id="ruleSub" class="mt-1 text-[12px] text-muted">-- · 综合成绩权重、加分规则、名额与截止时间</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="ruleVersion" class="badge badge-blue"><span class="status-dot"></span>当前版本 -- · 生效中</span>
+            <button type="button" class="btn btn-secondary">预览学生端</button>
+          </div>
+        </div>
+
+        <!-- 模块 1：权重配置 -->
+        <section class="card mt-4" aria-labelledby="weight-title">
+          <div class="flex items-center justify-between border-b border-line px-5 py-4">
+            <div>
+              <h2 id="weight-title" class="text-[15px] font-semibold text-ink">综合成绩权重配置</h2>
+              <p class="mt-1 text-[11px] text-muted">权重变化将直接影响综合成绩与有效顺位，发布前请确认</p>
+            </div>
+            <span id="ruleVersion2" class="badge badge-outline">--</span>
+          </div>
+
+          <div class="p-5">
+            <div class="flex h-3 overflow-hidden rounded-sm bg-[#edf1f6]" aria-hidden="true">
+              <div id="wBarGpa" class="bg-fdu-blue" style="width:0%"></div>
+              <div id="wBarComp" class="bg-[#6f96c2]" style="width:0%"></div>
+              <div id="wBarPaper" class="bg-[#a8c1dc]" style="width:0%"></div>
+            </div>
+            <div class="mt-2 flex items-center justify-between text-[11px] text-muted">
+              <span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 bg-fdu-blue"></span>绩点折算 <span id="wLgGpa">--</span></span>
+              <span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 bg-[#6f96c2]"></span>竞赛折算 <span id="wLgComp">--</span></span>
+              <span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 bg-[#a8c1dc]"></span>论文折算 <span id="wLgPaper">--</span></span>
+            </div>
+
+            <div class="mt-5 space-y-3">
+              <div class="grid grid-cols-[150px_1fr_92px] items-center gap-4">
+                <div>
+                  <p class="text-[13px] font-medium text-ink">绩点折算</p>
+                  <p class="mt-0.5 text-[11px] text-muted">教务系统成绩</p>
+                </div>
+                <div class="h-1.5 overflow-hidden rounded-sm bg-[#edf1f6]">
+                  <div class="h-full bg-fdu-blue" style="width: 85%"></div>
+                </div>
+                <div class="relative">
+                  <input id="wGpa" type="number" value="0" min="0" max="100" class="input h-9 pr-7 text-right font-num" aria-label="绩点折算权重" />
+                  <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-muted">%</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-[150px_1fr_92px] items-center gap-4">
+                <div>
+                  <p class="text-[13px] font-medium text-ink">竞赛折算</p>
+                  <p class="mt-0.5 text-[11px] text-muted">学科竞赛认定库</p>
+                </div>
+                <div class="h-1.5 overflow-hidden rounded-sm bg-[#edf1f6]">
+                  <div class="h-full bg-[#6f96c2]" style="width: 8%"></div>
+                </div>
+                <div class="relative">
+                  <input id="wComp" type="number" value="0" min="0" max="100" class="input h-9 pr-7 text-right font-num" aria-label="竞赛折算权重" />
+                  <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-muted">%</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-[150px_1fr_92px] items-center gap-4">
+                <div>
+                  <p class="text-[13px] font-medium text-ink">论文折算</p>
+                  <p class="mt-0.5 text-[11px] text-muted">论文检索证明</p>
+                </div>
+                <div class="h-1.5 overflow-hidden rounded-sm bg-[#edf1f6]">
+                  <div class="h-full bg-[#a8c1dc]" style="width: 7%"></div>
+                </div>
+                <div class="relative">
+                  <input id="wPaper" type="number" value="0" min="0" max="100" class="input h-9 pr-7 text-right font-num" aria-label="论文折算权重" />
+                  <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-muted">%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 flex items-center gap-2 rounded-md bg-fdu-blue-50 px-3 py-2.5 text-[11px]">
+              <span class="flex h-5 w-5 items-center justify-center rounded-[4px] bg-white text-fdu-blue">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m5 12 4 4L19 6" />
+                </svg>
+              </span>
+              <span class="text-fdu-blue">当前合计 <strong id="wTotal" class="font-num">--</strong>，总和必须为 100%</span>
+              <span class="ml-auto text-muted">总和必须为 100%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 模块 2：加分表配置 -->
+        <section class="card mt-4" aria-labelledby="bonus-title">
+          <div class="flex items-center justify-between border-b border-line px-5 py-4">
+            <div>
+              <h2 id="bonus-title" class="text-[15px] font-semibold text-ink">加分表配置</h2>
+              <p class="mt-1 text-[11px] text-muted">按成果级别设置折算分值，供学生填报时匹配</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="bonusCount" class="badge badge-gray">-- 条</span>
+              <button type="button" class="btn btn-primary btn-sm">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                新增规则
+              </button>
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="w-[170px]">成果级别</th>
+                <th class="w-[120px]">折算分值</th>
+                <th>适用成果</th>
+                <th class="w-[110px]">单次上限</th>
+                <th class="w-[100px]">状态</th>
+                <th class="w-[80px]">操作</th>
+              </tr>
+            </thead>
+            <tbody id="bonusBody"></tbody>
+          </table>
+        </section>
+
+        <!-- 模块 3：名额与截止 -->
+        <section class="card mt-4" aria-labelledby="quota-title">
+          <div class="flex items-center justify-between border-b border-line px-5 py-4">
+            <div>
+              <h2 id="quota-title" class="text-[15px] font-semibold text-ink">名额与截止</h2>
+              <p class="mt-1 text-[11px] text-muted">设置本年度保研名额、材料填报截止时间和延期窗口</p>
+            </div>
+            <span class="badge badge-outline">仅管理员可修改</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-5 p-5">
+            <div>
+              <label for="deadline" class="field-label">填报截止时间（冻结前自动收口）</label>
+              <input id="deadline" type="datetime-local" class="input" value="" />
+              <p class="mt-1.5 text-[11px] text-muted">截止后学生端将自动关闭修改入口</p>
+            </div>
+
+            <div>
+              <label for="quota" class="field-label">保研名额</label>
+              <div class="relative">
+                <input id="quota" type="number" class="input pr-10 font-num" value="0" min="1" />
+                <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-muted">人</span>
+              </div>
+              <p class="mt-1.5 text-[11px] text-muted">名额用于排名页保研线划定</p>
+            </div>
+
+            <div class="col-span-2">
+              <div class="flex items-center gap-4 rounded-md border border-[#cfe0f3] bg-fdu-blue-50 px-4 py-3.5">
+                <span class="hex hex-36 bg-white text-fdu-blue">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-[13px] font-medium text-fdu-blue">开启延期窗口</p>
+                  <p class="mt-0.5 text-[11px] text-muted">开启后学生端截止时间顺延 48 小时，仅对未提交材料生效</p>
+                </div>
+                <div class="ml-auto flex items-center gap-2.5">
+                  <span id="freezeHint" class="text-[11px] font-medium text-fdu-blue">--</span>
+                  <label class="switch">
+                    <input type="checkbox" checked aria-label="开启延期窗口" />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 固定底部操作栏 -->
+      <div class="admin-actionbar">
+        <div class="admin-actionbar-inner">
+          <p id="lastSaved" class="text-[11px] text-muted">--</p>
+          <div class="flex items-center gap-3">
+            <button type="button" id="btnReload" class="btn btn-ghost">放弃修改</button>
+            <button type="button" id="btnSave" class="btn btn-primary">
+              保存设置
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    /* ============================================================
+       规则配置页 · 数据加载与保存
+       接口：/api/terms/current（当前批次）、/api/admin/rule（权重）、
+             PUT /api/admin/rule（保存权重）、PUT /api/admin/term（保存名额与时间）、
+             /api/admin/bonus-rules（加分表）、/api/corrections（申诉待办数）
+       ============================================================ */
+    (async function () {
+      if (!requireRole(["ADMIN"])) return;
+
+      function set(id, v) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = v;
+      }
+
+      fillUser();
+      bindLogout();
+      set("sideName", ME.real_name || ME.username);
+      set("sideAvatar", (ME.real_name || "?").slice(0, 1));
+      set("topName", ME.real_name || ME.username);
+      set("topAvatar", (ME.real_name || "?").slice(0, 1));
+
+      /* 三个权重输入联动进度条与合计 */
+      function weightInputs() {
+        return ["wGpa", "wComp", "wPaper"].map(function (id) {
+          return Number(document.getElementById(id).value || 0);
+        });
+      }
+      function refreshWeightUi() {
+        var vals = weightInputs();
+        var total = Math.round((vals[0] + vals[1] + vals[2]) * 100) / 100;
+        set("wBarGpa", "");
+        document.getElementById("wBarGpa").style.width = vals[0] + "%";
+        document.getElementById("wBarComp").style.width = vals[1] + "%";
+        document.getElementById("wBarPaper").style.width = vals[2] + "%";
+        set("wLgGpa", num(vals[0], 0) + "%");
+        set("wLgComp", num(vals[1], 0) + "%");
+        set("wLgPaper", num(vals[2], 0) + "%");
+        set("wTotal", num(total, 0) + "%");
+        var hint = document.getElementById("wTotal").parentElement;
+        hint.classList.toggle("text-fdu-red", total !== 100);
+      }
+      ["wGpa", "wComp", "wPaper"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", refreshWeightUi);
+      });
+
+      try {
+        /* 并发拉取：批次、加分表、申诉待办 */
+        var results = await Promise.all([
+          api("/api/terms/current"),
+          api("/api/admin/bonus-rules"),
+          api("/api/corrections")
+        ]);
+        var term = results[0].data || {};
+        var bonus = results[1].data || [];
+        var corr = results[2].data || {};
+        var corrList = corr.list || corr || [];
+        var pendingCorr = Array.isArray(corrList)
+          ? corrList.filter(function (x) { return x.status === "PENDING"; }).length : 0;
+
+        set("topTerm", term.name || "--");
+        set("ruleSub", (term.year || "") + " · 综合成绩权重、加分规则、名额与截止时间");
+        var rule = term.rule || {};
+        set("ruleVersion", "当前版本 " + (rule.version || "--") + " · " + (term.status_label || ""));
+        set("ruleVersion2", rule.version || "--");
+
+        /* 权重回填 */
+        document.getElementById("wGpa").value = rule.gpa_weight ?? 0;
+        document.getElementById("wComp").value = rule.comp_weight ?? 0;
+        document.getElementById("wPaper").value = rule.paper_weight ?? 0;
+        refreshWeightUi();
+
+        /* 名额与截止回填（datetime-local 需要 YYYY-MM-DDTHH:MM） */
+        document.getElementById("deadline").value = (term.deadline_at || "").replace(" ", "T");
+        document.getElementById("quota").value = term.quota ?? 0;
+        set("freezeHint", "冻结时间 " + (term.freeze_at || "--") + " · 自动发布 " + (term.auto_publish_at || "--"));
+        set("lastSaved", "批次 " + (term.name || "--") + " · 状态 " + (term.status_label || "--") +
+          " · 覆盖率 " + num(term.coverage, 1) + "%");
+
+        /* 加分表 */
+        set("bonusCount", bonus.length + " 条");
+        document.getElementById("bonusBody").innerHTML = bonus.map(function (r) {
+          var catMap = { COMPETITION: "学科竞赛", PAPER: "论文", PATENT: "专利", PROJECT: "大创" };
+          return '<tr>' +
+            '<td class="font-medium">' + esc(r.level) + '</td>' +
+            '<td class="font-num font-semibold text-fdu-blue">' + num(r.base_score, 0) + '</td>' +
+            '<td class="text-muted">' + esc(catMap[r.category] || r.category || "") + '</td>' +
+            '<td class="font-num text-muted">' + num(r.max_score, 0) + ' 分</td>' +
+            '<td><span class="badge badge-blue">启用</span></td>' +
+            '<td><span class="text-[11px] text-muted">' + esc(r.note || "") + '</span></td>' +
+            '</tr>';
+        }).join("");
+
+        /* 侧栏申诉角标 */
+        var badge = document.getElementById("appealBadge");
+        if (pendingCorr > 0) {
+          badge.textContent = pendingCorr;
+          badge.classList.remove("hidden");
+        }
+      } catch (err) {
+        showError(err);
+      }
+
+      /* 保存：权重 + 名额/时间 一起提交 */
+      document.getElementById("btnSave").addEventListener("click", async function () {
+        var btn = this;
+        var vals = weightInputs();
+        if (vals[0] + vals[1] + vals[2] !== 100) {
+          set("lastSaved", "保存失败：三项权重合计必须为 100%");
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "保存中…";
+        try {
+          var res1 = await api("/api/admin/rule", {
+            method: "PUT",
+            body: { gpa_weight: vals[0], comp_weight: vals[1], paper_weight: vals[2] }
+          });
+          var dl = document.getElementById("deadline").value.replace("T", " ");
+          var res2 = await api("/api/admin/term", {
+            method: "PUT",
+            body: { quota: Number(document.getElementById("quota").value || 0), deadline_at: dl }
+          });
+          set("lastSaved", "已保存：口径 " + res1.data.version +
+            " · 截止 " + res2.data.deadline_at + " · 名额 " + res2.data.quota + " 人");
+          set("ruleVersion", "当前版本 " + res1.data.version + " · 生效中");
+          set("ruleVersion2", res1.data.version);
+        } catch (err) {
+          showError(err, "lastSaved");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "保存设置";
+        }
+      });
+      document.getElementById("btnReload").addEventListener("click", function () {
+        window.location.reload();
+      });
+    })();
+  </script>
+</body>
+</html>

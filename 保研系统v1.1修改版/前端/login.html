@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录 · 保研评估系统 | 武汉纺织大学管理学院</title>
+  <script src="tailwind.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "fdu-blue": "#003378",
+            "fdu-blue-dark": "#002a63",
+            "fdu-blue-50": "#eef3fa",
+            "fdu-red": "#a61625",
+            "fdu-red-50": "#fbf1f2",
+            canvas: "#f5f6f8",
+            ink: "#1f2937",
+            muted: "#6b7280",
+            line: "#e7ebf0"
+          },
+          boxShadow: {
+            card: "0 2px 8px rgba(0,0,0,0.06)"
+          },
+          borderRadius: {
+            card: "8px"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js"></script>
+</head>
+<body class="bg-canvas text-ink">
+  <!-- 顶部纺大蓝通栏 -->
+  <header class="bg-fdu-blue text-white">
+    <div class="shell flex h-[72px] items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="relative inline-flex"><span class="hex hex-40 bg-white text-[18px] font-bold text-fdu-blue">纺</span><span class="hex hex-corner" aria-hidden="true"></span></span>
+        <div class="leading-tight">
+          <div class="text-[16px] font-semibold tracking-wide">武汉纺织大学 · 管理学院</div>
+          <div class="mt-0.5 text-[10px] tracking-[0.14em] text-white/55">
+            SCHOOL OF MANAGEMENT, WUHAN TEXTILE UNIVERSITY
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 text-xs text-white/70">
+        <span class="inline-flex h-6 items-center rounded border border-white/20 px-2 text-[11px] text-white/80">
+          2026 届推免工作
+        </span>
+        <span class="h-4 w-px bg-white/20"></span>
+        <span>管理端 · 学生端统一入口</span>
+      </div>
+    </div>
+  </header>
+  <div class="h-1 bg-fdu-blue-dark"></div>
+
+  <main class="flex min-h-[calc(100vh-77px)] items-center justify-center py-12">
+    <div class="w-[440px]">
+      <section class="card overflow-hidden" aria-labelledby="login-title">
+        <div class="h-1.5 bg-fdu-blue"></div>
+        <div class="px-9 pb-8 pt-7">
+          <!-- 品牌 -->
+          <div class="flex items-center gap-3">
+            <span class="relative inline-flex"><span class="hex hex-44 bg-fdu-blue text-[19px] font-bold text-white">纺</span><span class="hex hex-corner" aria-hidden="true"></span></span>
+            <div>
+              <div class="text-[20px] font-semibold tracking-wide text-fdu-blue">保研评估系统</div>
+              <div class="mt-0.5 text-[11px] text-muted">推免资格评估与材料审核平台</div>
+            </div>
+          </div>
+
+          <div class="mt-7">
+            <h1 id="login-title" class="text-[24px] font-semibold tracking-tight text-ink">登录</h1>
+            <p class="mt-1.5 text-[13px] text-muted">请使用校内统一身份认证账号登录</p>
+          </div>
+
+          <!-- 角色选择：点击切换视觉态，并联动账号输入框提示 -->
+          <div class="mt-5" role="group" aria-label="选择登录角色">
+            <div class="grid grid-cols-3 gap-1 rounded-md bg-[#f4f6f8] p-1">
+              <button type="button" data-role="student" aria-pressed="true"
+                class="role-tab role-tab-active">
+                学生
+              </button>
+              <button type="button" data-role="counselor" aria-pressed="false"
+                class="role-tab">
+                辅导员
+              </button>
+              <button type="button" data-role="admin" aria-pressed="false"
+                class="role-tab">
+                管理员
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <div>
+              <label for="account" class="field-label">学号 / 工号</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8b97a6]">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21a8 8 0 0 0-16 0" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </span>
+                <input id="account" name="account" type="text" class="input pl-10" placeholder="请输入学号" autocomplete="username" />
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <label for="password" class="field-label">密码</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8b97a6]">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="10" width="16" height="11" rx="2" />
+                    <path d="M8 10V7a4 4 0 1 1 8 0v3" />
+                  </svg>
+                </span>
+                <input id="password" name="password" type="password" class="input px-10" placeholder="请输入登录密码" autocomplete="current-password" />
+                <button type="button" aria-label="显示密码"
+                  class="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-[#8b97a6] transition-colors hover:bg-[#f3f6f9] hover:text-fdu-blue">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-3 flex items-center justify-between">
+              <label class="flex cursor-pointer items-center gap-2 text-[12px] text-muted">
+                <input type="checkbox" class="h-[14px] w-[14px] accent-[#003378]" />
+                记住账号
+              </label>
+              <a href="#" class="text-[12px] text-fdu-blue hover:underline hover:underline-offset-2">忘记密码？</a>
+            </div>
+
+            <button type="button" id="loginBtn" class="btn btn-primary btn-lg mt-5 w-full">
+              登录
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+            </button>
+
+            <!-- 登录失败时的提示条，默认隐藏 -->
+            <div id="loginMsg" class="mt-3 hidden rounded-md border px-3 py-2 text-[12px] leading-5"></div>
+          </div>
+
+          <div class="mt-5 flex items-start gap-2 rounded-md bg-[#f7f9fb] px-3 py-2.5 text-[11px] leading-5 text-muted">
+            <svg class="mt-0.5 shrink-0 text-[#8b97a6]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <p>本系统仅限校内授权人员使用。登录、查看与审核行为均会留痕，请妥善保管账号。</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="mt-5 flex items-center justify-between px-1 text-[11px] text-[#8b97a6]">
+        <span>© 2026 武汉纺织大学管理学院</span>
+        <div class="flex items-center gap-4">
+          <a href="#" class="transition-colors hover:text-fdu-blue">使用帮助</a>
+          <a href="#" class="transition-colors hover:text-fdu-blue">隐私说明</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll(".role-tab");
+      var accountInput = document.getElementById("account");
+      var passwordInput = document.getElementById("password");
+      var loginBtn = document.getElementById("loginBtn");
+      var msgEl = document.getElementById("loginMsg");
+      var currentRole = "student";
+      var placeholders = {
+        student: "请输入学号",
+        counselor: "请输入工号",
+        admin: "请输入工号"
+      };
+
+      /* ---------- 提示条 ---------- */
+      function showMsg(text, type) {
+        msgEl.textContent = text;
+        msgEl.className = "mt-3 rounded-md border px-3 py-2 text-[12px] leading-5 " +
+          (type === "ok"
+            ? "border-fdu-blue/25 bg-fdu-blue-50 text-fdu-blue"
+            : "border-fdu-red/30 bg-fdu-red-50 text-fdu-red");
+      }
+      function hideMsg() {
+        msgEl.className = "mt-3 hidden rounded-md border px-3 py-2 text-[12px] leading-5";
+        msgEl.textContent = "";
+      }
+
+      /* ---------- 按钮加载态 ---------- */
+      function setBusy(busy) {
+        loginBtn.disabled = busy;
+        loginBtn.style.opacity = busy ? "0.65" : "";
+        loginBtn.firstChild.nodeValue = busy ? " 登录中… " : " 登录 ";
+      }
+
+      /* ---------- 角色 Tab：只改输入框提示，真实角色以后端返回为准 ---------- */
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          currentRole = tab.dataset.role;
+          tabs.forEach(function (item) {
+            var isActive = item === tab;
+            item.classList.toggle("role-tab-active", isActive);
+            item.setAttribute("aria-pressed", String(isActive));
+          });
+          accountInput.placeholder = placeholders[currentRole] || "请输入学号";
+          hideMsg();
+        });
+      });
+
+      /* ---------- 登录 ---------- */
+      async function doLogin() {
+        var username = accountInput.value.trim();
+        var password = passwordInput.value;
+
+        if (!username) { showMsg("请输入学号或工号"); accountInput.focus(); return; }
+        if (!password) { showMsg("请输入密码"); passwordInput.focus(); return; }
+
+        hideMsg();
+        setBusy(true);
+
+        try {
+          var res = await api("/api/auth/login", {
+            method: "POST",
+            body: { username: username, password: password },
+            skipAuthRedirect: true   // 密码错误要留在本页提示，不要被当成登录过期
+          });
+
+          if (!res || res.code !== 0) {
+            showMsg((res && res.message) || "账号或密码不正确，请重新输入");
+            passwordInput.value = "";
+            passwordInput.focus();
+            setBusy(false);
+            return;
+          }
+
+          var data = res.data || {};
+          var saved = storeSet(TOKEN_KEY, data.token) &&
+                      storeSet(USER_KEY, JSON.stringify(data.user || {}));
+
+          if (!saved) {
+            showMsg("浏览器禁止保存登录状态，请换用 Chrome 或 Edge 打开");
+            setBusy(false);
+            return;
+          }
+
+          showMsg("登录成功，正在进入系统…", "ok");
+          // 按后端返回的真实角色跳转，不依赖刚才点的 Tab
+          var target = homeOf(data.user && data.user.role);
+          setTimeout(function () { window.location.href = target; }, 250);
+
+        } catch (err) {
+          if (err.message === "NETWORK") {
+            showMsg("无法连接后端服务，请先在项目目录运行 run.bat（" + API_BASE + "）");
+          } else if (err.message === "TIMEOUT") {
+            showMsg("请求超时，后端没有在 8 秒内响应，请检查后端窗口");
+          } else if (err.message === "BAD_RESPONSE") {
+            showMsg("后端返回的不是标准 JSON，请检查接口是否正常");
+          } else {
+            showMsg("登录失败：" + (err.message || "未知错误"));
+          }
+          setBusy(false);
+        }
+      }
+
+      loginBtn.addEventListener("click", doLogin);
+      // 回车直接登录
+      [accountInput, passwordInput].forEach(function (el) {
+        el.addEventListener("keydown", function (event) {
+          if (event.key === "Enter") { event.preventDefault(); doLogin(); }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
+
+
